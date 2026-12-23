@@ -133,9 +133,10 @@ function schirm(s){
  if(s.konst)g+=`<rect x="24" y="114" width="372" height="166" fill="#1330c8"/><image href="${konstBild(s.konst)}" x="128" y="115" width="164" height="164"/>`;
  if(s.pop&&s.popt){const n=s.pop.length,h=(n+1)*16+10,y=196-h/2;g+=`<rect x="150" y="${y}" width="120" height="${h}" fill="#1330c8" stroke="#fff" stroke-width="3"/>`+st(157,y+16,s.popt,13);
   s.pop.forEach((p,i)=>{const yy=y+21+i*16;if(i===s.sel)g+=`<rect x="154" y="${yy}" width="72" height="16" fill="#fff"/>`;g+=st(164,yy+12.5,p,13,{c:i===s.sel?"#1330c8":"#fff"})});g+=`<rect x="246" y="${y+h-19}" width="19" height="14" fill="#fff"/>`+st(255,y+h-8,"->",11,{a:"middle",c:"#1330c8"});}
- else if(s.pop){const n=s.pop.length,w=Math.max(...s.pop.map(p=>p.length))*8.4+24,h=n*20+12,y=197-h/2;
+ else if(s.pop){const z=s.pz||20,n=s.pop.length,w=Math.max(...s.pop.map(p=>p.length))*8.4+24,h=n*z+12,y=197-h/2;
   g+=`<rect x="${210-w/2}" y="${y}" width="${w}" height="${h}" fill="${s.rot?"#a80000":"#1330c8"}" stroke="#fff" stroke-width="3"/>`;
-  s.pop.forEach((p,i)=>{const yy=y+6+i*20;if(i===s.sel)g+=`<rect x="${214-w/2}" y="${yy}" width="${w-8}" height="20" fill="#fff"/>`;g+=st(210,yy+15,p,15,{a:"middle",c:i===s.sel?(s.rot?"#a80000":"#1330c8"):"#fff"})});}
+  s.pop.forEach((p,i)=>{const yy=y+6+i*z;if(i===s.sel)g+=`<rect x="${214-w/2}" y="${yy}" width="${w-8}" height="${z}" fill="#fff"/>`;g+=st(210,yy+z*.75,p,Math.min(15,z-2),{a:"middle",c:i===s.sel?(s.rot?"#a80000":"#1330c8"):"#fff"})});}
+ if(s.ado)g+=adoBild(s.ado);
  (s.m||[]).forEach((m,i)=>{const inv=(s.inv||[]).includes(i),x=26+i*74;g+=`<rect x="${x}" y="282" width="72" height="28" rx="6" fill="${inv?"#fff":"#1330c8"}" stroke="#fff" stroke-width="1.5"/>`+st(x+36,300,m,m.length>9?10.5:12,{a:"middle",c:inv?"#1330c8":"#fff"})});
  return g;
 }
@@ -375,18 +376,44 @@ function zaehl(m){clearInterval(peT);if(m==="x")return;let t=0,c=0;const S=[9,10
   e.textContent=`PE=${String(c).padStart(3)}/${[t/3600|0,(t/60|0)%60,t%60].map(z=>String(z).padStart(2,"0")).join(":")}`;
   $("#pet").innerHTML=c?`<b>${c} Paketfehler.</b> Sie kommen in Schüben. Dazwischen sieht alles gut aus. Das passt zu einem Wackelkontakt.`:"Noch kein Fehler. Weiter beobachten.";
   if(t>=1800){clearInterval(peT);$("#pet").innerHTML=c?`<b>${c} Paketfehler in 30 Minuten: nicht in Ordnung.</b> Stecker und Dosen prüfen.`:"<b>0 Paketfehler in 30 Minuten: in Ordnung.</b>"}},500)}
+/* ---------- Abschnitt 8: Antennendose programmieren ---------- */
+// Fenster des Dosen-Konfigurators, vereinfacht: 32 Userbänder, ✓ = frei, X = gesperrt
+function adoReihe(b,x,y,cur){let g="";for(let j=0;j<32;j++){const f=b&&b.includes(j+1),c=j===cur,xx=x+j*9;
+  if(f||c)g+=`<rect x="${xx}" y="${y-11}" width="9" height="14" fill="${c?"#fff":"#0a9a2a"}"/>`;
+  g+=f?`<path d="M${xx+1.5} ${y-4}l2 3 4-7" fill="none" stroke="${c?"#0a7a22":"#fff"}" stroke-width="1.7"/>`:b?st(xx+4.5,y,"X",12,{a:"middle",c:c?"#7a0000":"#fff"}):st(xx+4.5,y,"·",12,{a:"middle"});}
+ return g;}
+const adoSkala=(x,y)=>[1,9,17,25,32].map(u=>st(x+(u-1)*9+4.5,y,u===1?"UB1":u===32?"32":u,11,{a:"middle"})).join("");
+function adoBild(a){const X=88;
+ if(a.neu)return `<rect x="46" y="160" width="340" height="76" fill="#7a0000" stroke="#fff" stroke-width="3"/>`+st(54,178,"Konfiguration:",13)+adoSkala(X-10,198)+adoReihe(a.neu,X-10,220,a.cur);
+ let g=`<rect x="30" y="120" width="360" height="158" fill="#7a0000" stroke="#fff" stroke-width="3"/>`+st(38,137,"Dosen-Konfigurator",13)+adoSkala(X,153);
+ ["n-3","n-2","n-1"].forEach((t,j)=>g+=st(38,170+j*16,t,12)+adoReihe(a.alt[2-j],X,170+j*16));
+ g+=`<line x1="${X}" y1="207" x2="${X+288}" y2="207" stroke="#fff"/>`+st(38,222,"akt.",12)+adoReihe(a.akt,X,222);
+ ["Konfig. auslesen","Konfig. schreiben"].forEach((t,j)=>{const y=246+j*18,m=a.sel===j;if(m)g+=`<rect x="36" y="${y-13}" width="142" height="17" fill="#fff"/>`;g+=st(39,y,t,13,{c:m?"#7a0000":"#fff"})});return g;}
+function schritte8(){
+ const D=["aus","V1.0","V1.1","V1.2","V2.0","UNIC","JESS","Prog.ADo.","DiSEqC Skript"],P=["SAT-ZF-Ebene","DiSEqC"],
+ alt=[[1,2,3,4],[1],[2]],v=[1,2,3,4],neu=[2],g={...G0,m:[],inv:[]},A=x=>({...g,ado:x}),
+ w=[[1,2,3,4],[2,3,4],[2,3,4],[2,3,4],[2,4],[2,4],[2]],c=[0,0,1,2,2,3,3];
+ return[
+ {h:"Wozu das gut ist und was du brauchst",x:`<p>Bei einer Einkabelanlage hängen mehrere Receiver an einem Kabel. Jeder braucht sein eigenes <b>Userband</b> (UB). Stellt jemand ein falsches ein, stört er die anderen.</p><p>Eine <b>programmierbare Dose</b> verhindert das: Sie lässt nur die Befehle für freigegebene Userbänder durch.</p><ul><li>programmierbare Dose, z. B. Axing SSD 6 oder Jultec JAP</li><li>kurzes F-Kabel und den Adapter auf F</li><li>Zettel für die alte Einstellung</li></ul><div class="warn">Nicht jede Dose passt. Kathrein-Dosen ESU 50 brauchen laut Katalog das Programmiergerät SWP 50. Für Axing-Dosen gibt es im Labor als Ersatz auch ein Programmiergerät von Axing.</div>`,k:[],s:()=>({aus:1})},
+ {h:"Dose direkt anschließen, Messung beenden",x:`<ol><li>Dose vom Netz trennen und mit dem kurzen Kabel <b>direkt</b> an <b>RF - IN</b> anschließen. Es darf keine andere Dose dazwischen sein.</li><li>Gerät im Messbereich <b>SAT</b>.</li><li>Läuft noch eine Messung, mit <kbd>HOME</kbd> beenden.</li></ol><div class="merke">Der Konfigurator startet nur aus dem Grundzustand, also ohne laufende Messung.</div>`,k:["HOME"],s:i=>i?G0:messung(BSP.A)},
+ {h:"Konfigurator öffnen",x:`<div class="pfad">LNB &gt; DiSEqC &gt; Prog.ADo.</div><ol><li><kbd>LNB</kbd> drücken.</li><li>Mit <kbd>↓</kbd> auf <b>DiSEqC</b>, dann <kbd>ENTER</kbd>.</li><li>Mit <kbd>↓</kbd> auf <b>Prog.ADo.</b>, dann <kbd>ENTER</kbd>.</li></ol><div class="merke"><b>ADo</b> ist die Abkürzung für Antennendose.</div><p>Die Markierung kann am Gerät an einer anderen Stelle beginnen. Entscheidend ist, was markiert ist, wenn du ENTER drückst.</p>`,k:["LNB","DOWN","ENTER",...Array(7).fill("DOWN"),"ENTER"],s:i=>i===0?G0:i<3?{...G0,pop:P,sel:i-1,rot:1}:i<11?{...G0,pop:D,sel:i-3,rot:1,pz:17}:A({alt,akt:null,sel:0})},
+ {h:"Alte Einstellung auslesen und notieren",x:`<ol><li><b>Konfig. auslesen</b> ist markiert: <kbd>ENTER</kbd>.</li><li>In der Zeile <b>akt.</b> steht jetzt, was in der Dose gespeichert ist.</li><li>Einstellung aufschreiben, hier: <b>UB1 bis UB4 frei</b>.</li></ol><ul><li><b>grünes Häkchen</b>: Userband frei</li><li><b>X</b>: Userband gesperrt</li><li><b>n-1, n-2, n-3</b>: die letzten Einstellungen, die dieses Gerät erfolgreich geschrieben hat. Sie können von anderen Dosen stammen.</li></ul><div class="warn">Nicht überspringen! Ohne Notiz kannst du die alte Einstellung später nicht wiederherstellen.</div>`,k:["ENTER"],s:i=>A({alt,akt:i?v:null,sel:0})},
+ {h:"Schreiben öffnen",x:`<ol><li>Mit <kbd>↓</kbd> auf <b>Konfig. schreiben</b> gehen.</li><li>Mit <kbd>→</kbd> öffnen.</li></ol><p>Es erscheint eine einzelne Zeile mit allen 32 Userbändern. In der Dose ist noch nichts geändert.</p>`,k:["DOWN","RIGHT"],s:i=>i<2?A({alt,akt:v,sel:i}):A({neu:v,cur:0})},
+ {h:"Nur UB2 freigeben und schreiben",x:`<p><b>Beispiel:</b> Diese Dose soll nur noch UB2 durchlassen.</p><ol><li>Mit <kbd>←</kbd> <kbd>→</kbd> das Userband wählen.</li><li>Mit <kbd>↑</kbd> oder <kbd>↓</kbd> zwischen Häkchen und X wechseln.</li><li>UB1, UB3 und UB4 sperren, UB2 bleibt frei.</li><li>Zeile noch einmal lesen, dann <kbd>ENTER</kbd>. Erst jetzt wird die Dose programmiert.</li></ol><div class="merke">Manche Receiver zählen ab 0. Dann ist UB1 die Adresse <b>SCR 0</b> und UB2 die Adresse <b>SCR 1</b>.</div>`,k:["DOWN","RIGHT","RIGHT","DOWN","RIGHT","DOWN","ENTER"],s:i=>i<7?A({neu:w[i],cur:c[i]}):A({alt:[neu,alt[0],alt[1]],akt:neu,sel:1})},
+ {h:"Kontrollieren",x:`<ol><li>Mit <kbd>↑</kbd> auf <b>Konfig. auslesen</b>, dann <kbd>ENTER</kbd>.</li><li>In <b>akt.</b> und in <b>n-1</b> muss die neue Einstellung stehen: nur UB2 frei.</li></ol><div class="warn"><b>Kurz „DiSEqC Antwort falsch“?</b> Dann wurde nichts gespeichert, und die Zeilen n-1 bis n-3 bleiben gleich. Prüfe: Stecker fest? Dose direkt am Gerät? Ist die Dose überhaupt programmierbar?</div>`,k:["UP","ENTER"],s:i=>A({alt:[neu,alt[0],alt[1]],akt:neu,sel:i?0:1})},
+ {h:"Mit dem Receiver testen",x:`<ol><li>Mit <kbd>HOME</kbd> zurück in den Grundzustand.</li><li>Dose wieder einbauen und einen Receiver anschließen.</li><li>Receiver auf <b>UB2</b> stellen: Das Bild muss kommen.</li><li>Receiver auf ein <b>gesperrtes</b> Userband stellen: kein Empfang. Genau das soll die Dose tun.</li></ol><table><tr><th>Ins Protokoll</th><th>Beispiel</th></tr><tr><td>Raum und Dose</td><td>Zimmer 3</td></tr><tr><td>Einstellung vorher</td><td>UB1 bis UB4 frei</td></tr><tr><td>Einstellung neu</td><td>nur UB2 frei</td></tr></table><div class="merke"><b>Im Labor:</b> Schreibe am Ende die alte Einstellung zurück, damit die nächste Gruppe richtig starten kann.</div>`,k:["HOME"],s:i=>i?G0:A({alt:[neu,alt[0],alt[1]],akt:neu,sel:0})}];}
 /* ---------- Steuerung ---------- */
-const TAB=[[1,"Gerät kennenlernen"],[2,"Messmodus wählen"],[3,"DVB-S/S2 messen"],[4,"Anzeige lesen"],[5,"Konstellation"],[6,"Bewerten"],[7,"DVB-C"]];
-let tab=1,n=0,i=0,timer=null,fertig={1:0,3:0,7:0};
+const TAB=[[1,"Gerät kennenlernen"],[2,"Messmodus wählen"],[3,"DVB-S/S2 messen"],[4,"Anzeige lesen"],[5,"Konstellation"],[6,"Bewerten"],[7,"DVB-C"],[8,"Dose programmieren"]];
+let tab=1,n=0,i=0,timer=null,fertig={1:0,3:0,7:0,8:0};
 TAB.forEach(([k,t])=>{const b=document.createElement("button");b.id="t"+k;b.textContent=k+" "+t; b.onclick=()=>{stop();tab=k;n=i=0;zeige()};$("#tabs").appendChild(b)});
-const liste=()=>tab===3?schritte3():tab===7?schritte7():S1;
+const liste=()=>tab===3?schritte3():tab===7?schritte7():tab===8?schritte8():S1;
 function zeige(hinweis){
  TAB.forEach(([k])=>$("#t"+k).classList.toggle("akt",k===tab));
  clearInterval(peT);if(tab===4)return zeig4();if(tab===5)return zeig5();if(tab===2)return zeig2();if(tab===6)return zeig6();
  const S=liste(),s=S[n],k=s.k||[],naechste=k[i];
  fertig[tab]=Math.max(fertig[tab],n);
  const led=s.led?{dc:typeof s.led==="function"?s.led(i):1,ch:s.led===1?"#ff2a1a":""}:{};
- const j=hinweis||(naechste?`Drücke jetzt <b>${kn(naechste)}</b>${k.length>1?` (${i+1} von ${k.length})`:""}`:k.length?"<b>Geschafft.</b> Weiter zum nächsten Schritt.":s.o?"Das sind die Anschlüsse.":tab===1?"Tippe auf eine Taste, um sie kennenzulernen.":n===0?"Lies zuerst die Daten.":"Schau auf die markierten Werte.");
+ const j=hinweis||(naechste?`Drücke jetzt <b>${kn(naechste)}</b>${k.length>1?` (${i+1} von ${k.length})`:""}`:k.length?"<b>Geschafft.</b> Weiter zum nächsten Schritt.":s.o?"Das sind die Anschlüsse.":tab===1?"Tippe auf eine Taste, um sie kennenzulernen.":n===0?(tab===8?"Lies zuerst, was du brauchst.":"Lies zuerst die Daten."):"Schau auf die markierten Werte.");
  $("#inhalt").innerHTML=`<div class="buehne"><div class="links"><div id="jetzt" aria-live="polite">${j}</div>${s.o?oben(s.o):geraet(s.s(i),naechste?[naechste]:k.length?[]:s.r||[],led)}</div>
  <div class="rechts">${tab===3?`<div class="wahl">${["A","B"].map(b=>`<button class="btn ${bsp===b?"":"zweit"}" data-b="${b}">${BSP[b].name}<br><small>${b==="A"?"mit Sendefrequenz":"mit Sat-ZF"}</small></button>`).join("")}</div>`:tab===7?`<div class="wahl">${["A","B"].map(b=>`<button class="btn ${kb7===b?"":"zweit"}" data-c="${b}">${KAB[b].name}</button>`).join("")}</div>`:""}
  <div class="nr">${tab} · Schritt ${n+1} von ${S.length}</div><h2>${s.h}</h2>${s.x}
@@ -405,7 +432,7 @@ function geh(d){const L=liste().length;n=Math.min(L-1,Math.max(0,n+d));i=0;zeige
 function stop(){clearInterval(timer);timer=null;const a=$("#auto");if(a)a.textContent="▶ Vormachen"}
 let pause=0;
 function auto(){if(timer){stop();return}pause=0;timer=setInterval(()=>{const S=liste(),K=S[n].k||[];if(i<K.length){i++;pause=0;zeige()}else if(++pause>=(K.length?3:5)){pause=0;if(n<S.length-1)geh(1);else{stop();return}}},1300);$("#auto").textContent="⏸ Anhalten"}
-document.addEventListener("keydown",e=>{if(![1,3,7].includes(tab)||e.target.closest("input,.key"))return;if(e.key==="ArrowRight"){stop();geh(1)}if(e.key==="ArrowLeft"){stop();geh(-1)}});
+document.addEventListener("keydown",e=>{if(![1,3,7,8].includes(tab)||e.target.closest("input,.key"))return;if(e.key==="ArrowRight"){stop();geh(1)}if(e.key==="ArrowLeft"){stop();geh(-1)}});
 const q=+location.hash.slice(1);if(TAB.some(t=>t[0]===q))tab=q;
 zeige();
 </script>
