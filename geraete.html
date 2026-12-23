@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EIE 12/13 · UeK · Gerätebedienung KWS VAROS 106</title>
+<style>
+:root{--schule:#1565c0;--hell:#e3f2fd;--tinte:#0d2f5c;--grau:#5b6470;--gruen:#2e7d32;--rot:#c62828;--gelb:#ffd600}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Arial,Helvetica,sans-serif;background:#e9edf2;color:#1f2328;line-height:1.45}
+#leiste{background:var(--schule);padding:6px 14px;font-size:14px;display:flex;gap:18px;flex-wrap:wrap}
+#leiste a{color:#fff;text-decoration:none;font-weight:600}#leiste a:hover{text-decoration:underline}
+header{padding:12px 20px;background:#fff;border-bottom:3px solid var(--schule)}
+header small{color:var(--schule);font-weight:bold;font-size:.82rem;display:block}
+header h1{margin:2px 0 0;font-size:1.3rem;color:var(--tinte)}
+.entwurf{background:#fff8e1;border-bottom:1px solid #ffca28;padding:7px 20px;font-size:.88rem}
+.wrap{max-width:1180px;margin:14px auto;background:#fff;box-shadow:0 3px 14px rgba(0,0,0,.15)}
+.tabs{display:flex;flex-wrap:wrap;background:var(--tinte)}
+.tabs button{background:none;border:0;color:#fff;padding:12px 14px;font:inherit;font-size:.93rem;cursor:pointer;border-bottom:4px solid transparent}
+.tabs button.akt{background:var(--schule);border-bottom-color:var(--gelb);font-weight:600}
+.buehne{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr)}
+.links{background:#dfe5ec;padding:12px}
+.rechts{padding:16px 22px;display:flex;flex-direction:column;min-width:0}
+#jetzt{background:var(--tinte);color:#fff;border-radius:8px;padding:8px 12px;margin-bottom:10px;font-size:.95rem;min-height:40px}
+#jetzt b{color:var(--gelb)}
+svg{display:block;width:100%;height:auto}
+.nr{color:var(--schule);font-weight:bold;font-size:.86rem}
+h2{color:var(--tinte);margin:4px 0 8px;font-size:1.25rem}
+h3{color:var(--tinte);margin:16px 0 6px;font-size:1.05rem}
+ol,ul{padding-left:22px;margin:6px 0}li{margin:5px 0}
+.merke,.warn,.tipp,.offen{padding:8px 11px;margin:10px 0;font-size:.92rem;border-left:5px solid}
+.merke{background:var(--hell);border-color:var(--schule)}
+.warn{background:#ffebee;border-color:var(--rot)}
+.offen{background:#fff8e1;border-color:#ffa000}
+.offen::before{content:"wird nachgereicht ";font-weight:bold;color:#a65b00;text-transform:uppercase;font-size:.78rem;letter-spacing:.04em}
+.steuer{margin-top:auto;padding-top:14px;display:flex;gap:8px;flex-wrap:wrap}
+.btn{background:var(--schule);color:#fff;border:2px solid var(--schule);border-radius:7px;padding:9px 14px;font:inherit;font-size:.95rem;cursor:pointer}
+.btn.zweit{background:#fff;color:var(--schule)}
+.btn:focus-visible,.tabs button:focus-visible,.punkte button:focus-visible{outline:3px solid var(--gelb);outline-offset:1px}
+.punkte{display:flex;gap:6px;flex-wrap:wrap;padding:10px 20px;background:#f3f6f9;border-top:1px solid #d5dce4}
+.punkte button{width:34px;height:34px;border-radius:50%;border:2px solid #90a4ae;background:#fff;cursor:pointer;font:inherit;font-size:.85rem}
+.punkte button.akt{background:var(--schule);color:#fff;border-color:var(--schule)}
+.punkte button.ges{background:#c8e6c9;border-color:var(--gruen)}
+kbd{background:#eef1f4;border:1px solid #aab4bf;border-bottom-width:2px;border-radius:4px;padding:0 6px;font:inherit;font-size:.88em;font-weight:600;white-space:nowrap}
+table{border-collapse:collapse;margin:8px 0;font-size:.92rem;width:100%}
+td,th{border:1px solid #cfd8e0;padding:5px 8px;text-align:left}th{background:var(--hell)}
+.wahl{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+.voll{padding:16px 22px}
+.werte{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:6px;margin:10px 0}
+.werte button{border:2px solid #b7c6d6;background:#fff;border-radius:7px;padding:7px 8px;font:inherit;font-size:.9rem;cursor:pointer;text-align:left}
+.werte button.akt{background:var(--schule);color:#fff;border-color:var(--schule)}
+.werte small{display:block;opacity:.8;font-size:.78rem}
+.konst{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:20px}
+canvas{width:100%;max-width:420px;display:block;border-radius:8px;background:#000}
+.nm{display:inline-block;padding:3px 10px;border-radius:6px;font-weight:bold;color:#fff}
+.nm.g{background:var(--gruen)}.nm.y{background:#ffd600;color:#222}.nm.r{background:var(--rot)}
+label[for=ks]{display:block}
+input[type=range]{display:block;width:100%;max-width:440px;accent-color:var(--schule);height:30px}
+details{padding:10px 22px;border-top:1px solid #d5dce4;font-size:.92rem}summary{cursor:pointer;font-weight:600;color:var(--tinte)}
+footer{max-width:1180px;margin:0 auto 20px;color:var(--grau);font-size:.78rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;padding:0 8px}
+.key{cursor:pointer}.key:hover>rect:first-child,.key:hover>circle:first-child{stroke:#ffd600;stroke-width:2.5}
+.key:focus-visible{outline:3px solid var(--gelb)}
+.feld{cursor:pointer}
+.ring{fill:none;stroke:var(--gelb);stroke-width:4;pointer-events:none;animation:puls 1.4s ease-in-out infinite}
+.rn{pointer-events:none}
+@keyframes puls{0%,100%{stroke-opacity:1;stroke-width:3.5}50%{stroke-opacity:.45;stroke-width:7}}
+@media(prefers-reduced-motion:reduce){.ring{animation:none}}
+@media(max-width:860px){.buehne,.konst{grid-template-columns:minmax(0,1fr)}.links svg{max-width:440px;margin:0 auto}}
+@media(max-width:480px){header{padding:10px 14px}.entwurf{padding:7px 14px}.rechts,.voll{padding:14px}.links{padding:8px}.tabs button{padding:9px 10px;font-size:.86rem;flex:1 1 45%;text-align:left}.wrap{margin:8px 0}.punkte{padding:10px 14px}details{padding:10px 14px}}
+.karten{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;margin:10px 0 14px}
+.karten button{border:2px solid #b7c6d6;background:#fff;border-radius:8px;padding:10px;font:inherit;font-size:.93rem;text-align:left;cursor:pointer}
+.karten button b{display:block;color:var(--tinte)}.karten button.akt{background:var(--schule);color:#fff;border-color:var(--schule)}.karten button.akt b{color:#fff}
+.pfad{background:var(--tinte);color:#fff;padding:9px 12px;border-radius:8px;margin:8px 0;font-weight:600}
+.frage{border:1px solid #cfd8e0;border-radius:8px;padding:12px 14px;margin:10px 0}
+.rm{margin-top:8px;padding:8px 11px;border-left:5px solid var(--gruen);background:#e8f5e9;font-size:.92rem}.rm.f{border-color:var(--rot);background:#ffebee}
+.trenn{border:0;border-top:1px solid #d5dce4;margin:22px 0 6px}
+#pe{font-family:Consolas,monospace;font-size:1.25rem;background:#1330c8;color:#fff;padding:10px 14px;border-radius:8px;display:inline-block}
+</style>
+</head>
+<body>
+<nav id="leiste"><a href="https://bs1-et.github.io/EIE12/">🏠 EIE 12</a><a href="https://bs1-et.github.io/EIE13/">🏠 EIE 13</a><a href="https://bs1-et.github.io/EIE12-UeK-Lernfit/">Zum Üben: Lernfit UeK</a></nav>
+<header><small>EIE 12 / 13 · Übertragungs- und Kommunikationstechnik · LF 11</small><h1>So bedienst du den KWS VAROS 106</h1></header>
+<div class="entwurf"><b>Hinweis:</b> Einige Menüseiten während der Messung werden im Januar 2027 nachgereicht. Sie sind gelb markiert. Schau dort am Gerät auf die Menüleiste.</div>
+<main class="wrap">
+<div class="tabs" id="tabs"></div>
+<div id="inhalt"></div>
+</main>
+<footer><span>LF 11 · UeK · KWS VAROS 106 · Gerätebedienung</span><span>Alle Zeichnungen selbst erstellt, vereinfacht · Messwerte erfunden · geraete.html</span></footer>
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+/* ---------- Tasten: Lage im Gerätebild und Erklärung ---------- */
+const T={},SX=24,SY=34,SW=372,SH=279;
+for(let i=0;i<5;i++)T["F"+(i+1)]={x:40+i*70,y:331,w:60,h:34,c:"#f2b705",f:"#222",t:"Funktionstaste. Sie wählt das Menüfeld, das direkt darüber im Bildschirm steht."};
+const G="#2f5d62",Z="#f4f6f8";
+[["ANALYZ","1","2","3","MODE"],["RANGE","4","5","6","PRINT"],["SAVE","7","8","9","LNB"],["RECALL","HOME","0","ENTER","AV-SET"]].forEach((r,j)=>r.forEach((k,i)=>{
+ T[k]={x:34+i*72,y:497+j*41,w:64,h:32,c:k==="HOME"?"#f2b705":/^\d$/.test(k)?Z:G,f:/^\d$/.test(k)||k==="HOME"?"#222":"#fff",t:/^\d$/.test(k)?"Zifferntaste für Frequenz und Symbolrate.":""}}));
+Object.assign(T,{UP:{x:190,y:386,w:40,h:32,c:G,f:"#fff",l:"↑"},DOWN:{x:190,y:450,w:40,h:32,c:G,f:"#fff",l:"↓"},LEFT:{x:146,y:418,w:40,h:32,c:G,f:"#fff",l:"←"},RIGHT:{x:234,y:418,w:40,h:32,c:G,f:"#fff",l:"→"},PWR:{x:324,y:412,w:44,h:44,c:G,f:"#fff",l:"",rund:1}});
+const NAME={UP:"Pfeil hoch",DOWN:"Pfeil runter",LEFT:"Pfeil links",RIGHT:"Pfeil rechts",PWR:"Ein/Aus"};
+const ERKL={ANALYZ:"Startet den Spektrumanalyzer im aktiven Messbereich.",RANGE:"Wählt den Messbereich, z. B. SAT oder TV. Nochmal drücken führt zurück zum Hauptmenü.",SAVE:"Speichert in den Abstimmspeicher.",RECALL:"Ruft einen Speicherplatz auf.",HOME:"Beendet die Messung und führt in den Grundzustand. Im Menü: eine Ebene zurück.",ENTER:"Bestätigt die Eingabe. Nach einer Frequenz startet damit die Messung.",MODE:"Öffnet das Menü für allgemeine Einstellungen.",PRINT:"Druckfunktion.",LNB:"Schaltet die Speisung für LNB oder Multischalter: 14 V, 18 V, 22 kHz, DiSEqC, Unicable.","AV-SET":"Stellt Lautstärke und Helligkeit ein. Ändern mit den Pfeiltasten.",UP:"Menüpunkt nach oben, oder Ziffer am Cursor erhöhen.",DOWN:"Menüpunkt nach unten, oder Ziffer am Cursor verringern.",LEFT:"Bewegt den Cursor nach links.",RIGHT:"Bewegt den Cursor nach rechts.",PWR:"Schaltet das Gerät ein und aus. Kurz drücken reicht. Der Start dauert etwa 5 Sekunden."};
+for(const k in ERKL)T[k].t=ERKL[k];
+const kn=k=>NAME[k]||k;
+/* ---------- Bildschirm ---------- */
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const st=(x,y,t,fs,o={})=>`<text x="${x}" y="${y}" font-family="Consolas,'Courier New',monospace" font-size="${fs}" fill="${o.c||"#fff"}" text-anchor="${o.a||"start"}" xml:space="preserve"${o.b?' font-weight="bold"':""}>${esc(t)}</text>`;
+const NMF={g:"#4cff5a",y:"#ffe600",r:"#ff5a4d"};
+// Felder: Name -> [x,y,w,h] im Gerätebild, dienen als Klickfläche und Rahmen
+const FELD={lock:[28,37,38,17],std:[66,37,72,17],sr:[139,37,44,17],lnb:[184,37,66,17],mer:[251,37,92,17],akku:[350,37,42,17],freq:[28,57,200,32],pegel:[258,57,136,32],strom:[28,93,62,17],fec:[91,93,54,17],nm:[146,93,63,17],ber:[217,93,90,17],cber:[308,93,86,17],prog:[28,118,364,90],menue:[26,280,368,31],pe:[28,93,114,17],ber3:[306,93,88,17]};
+function schirm(s){
+ let g=`<rect x="${SX}" y="${SY}" width="${SW}" height="${SH}" fill="${s.aus?"#10161d":"#000"}"/>`;
+ if(s.aus)return g+(s.boot?st(210,180,"startet … ca. 5 s",15,{a:"middle",c:"#9fb3c8"}):"");
+ g+=`<rect x="${SX}" y="${SY}" width="${SW}" height="80" fill="#1330c8"/>`;
+ if(s.spek)return spektrum(s);
+ if(s.prog)g+=`<rect x="${SX}" y="114" width="${SW}" height="${SH-80}" fill="#1330c8"/><line x1="24" y1="114" x2="396" y2="114" stroke="#fff"/>`;
+ const fs=11;
+ if(s.lock)g+=st(30,50,s.lock,fs);
+ g+=st(68,50,s.std+(s.mod?" "+s.mod:""),fs)+st(141,50,s.sr,fs);
+ if(s.lnb)g+=st(186,50,s.lnb,fs);
+ if(s.mer)g+=st(254,50,"MER="+s.mer+"dB",fs);
+ g+=`<rect x="352" y="41" width="34" height="9" fill="none" stroke="#fff"/><rect x="353.5" y="42.5" width="25" height="6" fill="#fff"/><rect x="386" y="43" width="3" height="5" fill="#fff"/>`;
+ const fr=(s.tv?"TV  ":"SAT ")+s.f;g+=st(29,83,fr,24);
+ if(s.cur!==undefined){const x=29+(4+s.cur)*14.4;g+=`<rect x="${x}" y="62" width="14.4" height="26" fill="#fff"/>`+st(x,83,s.f[s.cur],24,{c:"#1330c8"});}
+ g+=st(238,83,s.ad||"D",24)+st(392,83,(s.pegel||"")+"dBµV",22,{a:"end"});
+ if(s.strom)g+=st(30,106,"I="+s.strom.padStart(3)+"mA",fs);
+ if(s.pe)g+=`<rect x="26" y="94" width="118" height="16" fill="#1330c8"/>`+st(30,106,"PE="+s.pe,fs);
+ else if(s.fec)g+=st(93,106,"FEC="+s.fec,fs);
+ if(s.nm)g+=st(148,106,"NM="+s.nm+"dB",fs,{c:NMF[s.nmf||"g"]});
+ if(s.ber)g+=st(219,106,s.ber,fs-0.8);
+ if(s.ber3)g+=st(393,106,s.ber3,fs-0.8,{a:"end"});
+ if(!s.lock&&!s.pe)g+=st(393,106,"15.01.27 08:30:00",fs-0.8,{a:"end"});
+ if(s.cber)g+=st(393,106,"CBER="+s.cber,fs-0.8,{a:"end"});
+ if(s.prog)s.prog.forEach((p,i)=>{g+=i===1?`<rect x="44" y="142" width="${p.length*9+8}" height="18" fill="#fff"/>`+st(48,156,p,15,{c:"#1330c8"}):st(48,136+i*20,p,15)});
+ if(s.konst)g+=`<rect x="24" y="114" width="372" height="166" fill="#1330c8"/><image href="${konstBild(s.konst)}" x="128" y="115" width="164" height="164"/>`;
+ if(s.pop&&s.popt){const n=s.pop.length,h=(n+1)*16+10,y=196-h/2;g+=`<rect x="150" y="${y}" width="120" height="${h}" fill="#1330c8" stroke="#fff" stroke-width="3"/>`+st(157,y+16,s.popt,13);
+  s.pop.forEach((p,i)=>{const yy=y+21+i*16;if(i===s.sel)g+=`<rect x="154" y="${yy}" width="72" height="16" fill="#fff"/>`;g+=st(164,yy+12.5,p,13,{c:i===s.sel?"#1330c8":"#fff"})});g+=`<rect x="246" y="${y+h-19}" width="19" height="14" fill="#fff"/>`+st(255,y+h-8,"->",11,{a:"middle",c:"#1330c8"});}
+ else if(s.pop){const n=s.pop.length,w=Math.max(...s.pop.map(p=>p.length))*8.4+24,h=n*20+12,y=197-h/2;
+  g+=`<rect x="${210-w/2}" y="${y}" width="${w}" height="${h}" fill="${s.rot?"#a80000":"#1330c8"}" stroke="#fff" stroke-width="3"/>`;
+  s.pop.forEach((p,i)=>{const yy=y+6+i*20;if(i===s.sel)g+=`<rect x="${214-w/2}" y="${yy}" width="${w-8}" height="20" fill="#fff"/>`;g+=st(210,yy+15,p,15,{a:"middle",c:i===s.sel?(s.rot?"#a80000":"#1330c8"):"#fff"})});}
+ (s.m||[]).forEach((m,i)=>{const inv=(s.inv||[]).includes(i),x=26+i*74;g+=`<rect x="${x}" y="282" width="72" height="28" rx="6" fill="${inv?"#fff":"#1330c8"}" stroke="#fff" stroke-width="1.5"/>`+st(x+36,300,m,m.length>9?10.5:12,{a:"middle",c:inv?"#1330c8":"#fff"})});
+ return g;
+}
+function spektrum(s){
+ let r=11;const zf=()=>{r=(r*16807)%2147483647;return r/2147483647};
+ let g=`<rect x="24" y="34" width="372" height="279" fill="#000"/><rect x="24" y="34" width="372" height="38" fill="#1330c8"/><rect x="24" y="293" width="372" height="20" fill="#1330c8"/>`;
+ g+=st(30,57,s.spek==="sat"?"18V":"",13)+st(210,60,s.spek==="sat"?"1744 MHz":"338 MHz",20,{a:"middle"})+st(390,60,s.spek==="sat"?"58dBµV":"60dBµV",16,{a:"end"});
+ const y=d=>285-(d-30)*5,sat=s.spek==="sat";let p="M56 293";
+ for(let x=56;x<=392;x+=2){const q=(x-56)/336,k=sat?(q*30)%1:(q*46)%1;let d=(sat?60-q*5:62-q*3)-Math.pow(Math.abs(k-.5)*2,8)*(sat?14:18)+zf()*2;if(!sat&&(q>.3&&q<.36||q>.7&&q<.76))d=36+zf()*2;p+=`L${x} ${y(d).toFixed(1)}`}
+ g+=`<path d="${p}L392 293Z" fill="#ffee00"/>`;
+ [40,50,60,70].forEach(d=>g+=`<line x1="56" y1="${y(d)}" x2="396" y2="${y(d)}" stroke="#fff" stroke-width=".7"/>`+st(28,y(d)+4,d,11));
+ const cx=sat?278:176;g+=`<line x1="${cx}" y1="82" x2="${cx}" y2="293" stroke="#fff" stroke-width="1.5"/><path d="M${cx-6} 76h12l-6 9z" fill="#fff"/>`;
+ return g+st(30,307,sat?"910 MHz":"45 MHz",11)+st(210,307,"FULLSPAN  10dB/DIV",11,{a:"middle"})+st(390,307,sat?"2150 MHz":"867 MHz",11,{a:"end"});}
+/* ---------- Gerät ---------- */
+function taste(k){const t=T[k],cx=t.x+t.w/2,cy=t.y+t.h/2;
+ return `<g class="key" data-k="${k}" role="button" tabindex="0" aria-label="Taste ${kn(k)}">`+(t.rund?`<circle cx="${cx}" cy="${cy}" r="21" fill="${t.c}" stroke="#1c2b33" stroke-width="1.5"/><circle cx="${cx}" cy="${cy}" r="10" fill="none" stroke="#fff" stroke-width="2.5"/><line x1="${cx}" y1="${cy-5}" x2="${cx}" y2="${cy+5}" stroke="#fff" stroke-width="2.5"/>`:
+ `<rect x="${t.x}" y="${t.y}" width="${t.w}" height="${t.h}" rx="${/^\d$|HOME|ENTER/.test(k)?15:7}" fill="${t.c}" stroke="#1c2b33" stroke-width="1.5"/><text x="${cx}" y="${cy+5}" text-anchor="middle" font-family="Arial" font-weight="bold" font-size="${t.l?19:/^\d$|^F\d/.test(k)?16:12.5}" fill="${t.f}">${t.l||k}</text>`)+`</g>`;}
+const box=n=>T[n]?[T[n].x,T[n].y,T[n].w,T[n].h]:FELD[n]||ZONE[n];
+const ZONE={schirm:[24,34,372,279],ftasten:[36,327,348,42],pfeile:[142,382,136,104],block:[30,492,360,164],dc:[36,398,86,22],charge:[36,428,86,22]};
+const marke=(t,x,y)=>`<g class="rn"><circle cx="${Math.min(x,408)}" cy="${y}" r="10" fill="#1565c0" stroke="#fff" stroke-width="2"/><text x="${Math.min(x,408)}" y="${y+4.5}" text-anchor="middle" font-family="Arial" font-weight="bold" font-size="12" fill="#fff">${t}</text></g>`;
+function ringe(l){return l.map((n,i)=>{const [x,y,w,h]=box(n);return `<rect class="ring" x="${x-3}" y="${y-3}" width="${w+6}" height="${h+6}" rx="8"/>`+(l.length>1?marke(i+1,...(FELD[n]&&n!=="menue"?(y<55?[x+w/2,y-11]:y<90?[x+w+6,y+h/2]:[x+w/2,y+h+13]):[Math.max(12,x-2),y-1])):"")}).join("");}
+function geraet(s,r=[],led={}){
+ return `<svg viewBox="0 0 420 672" role="group" aria-label="Vereinfachte Zeichnung des Messgeräts"><rect x="2" y="2" width="416" height="668" rx="20" fill="#44606a"/><rect x="12" y="8" width="396" height="656" rx="12" fill="#d3d8dc"/><text x="210" y="26" text-anchor="middle" font-family="Arial" font-size="13" font-weight="bold" fill="#33424a">VAROS 106 (Schema)</text>${schirm(s)}<rect x="24" y="322" width="372" height="338" rx="8" fill="#c0c7cc"/>
+ <circle cx="46" cy="409" r="6" fill="${led.dc?"#ff2a1a":"#7d5a57"}"/><text x="58" y="413" font-family="Arial" font-size="12" fill="#222">DC OUT</text><circle cx="46" cy="439" r="6" fill="${led.ch||"#7d6a4f"}"/><text x="58" y="443" font-family="Arial" font-size="12" fill="#222">CHARGE</text>
+ ${Object.keys(T).map(taste).join("")}${ringe(r)}</svg>`;}
+const OBEN={rf:[80,52,60,84],dvi:[150,52,96,38],opt:[150,98,96,38],ci:[256,52,96,84],usb:[362,52,34,84],wlan:[24,52,46,84],v12:[290,214,68,46]};
+function oben(r){const t=(x,y,s,f=11)=>`<text x="${x}" y="${y}" text-anchor="middle" font-family="Arial" font-size="${f}" font-weight="bold" fill="#33424a">${s}</text>`;
+ const R=l=>l.map((n,i)=>{const [x,y,w,h]=OBEN[n];return `<rect class="ring" x="${x}" y="${y}" width="${w}" height="${h}" rx="8"/><g class="rn"><circle cx="${x+2}" cy="${y+2}" r="11" fill="#1565c0" stroke="#fff" stroke-width="2"/><text x="${x+2}" y="${y+6.5}" text-anchor="middle" font-family="Arial" font-weight="bold" font-size="13" fill="#fff">${i+1}</text></g>`}).join("");
+ return `<svg viewBox="0 0 420 290" role="img" aria-label="Anschlüsse oben und unten, schematisch"><text x="8" y="20" font-family="Arial" font-size="14" font-weight="bold" fill="#0d2f5c">Oberseite</text><rect x="4" y="30" width="412" height="122" rx="16" fill="#44606a"/><rect x="18" y="38" width="384" height="106" rx="6" fill="#d3d8dc"/>
+ ${t(47,70,"WLAN")}<circle cx="47" cy="102" r="9" fill="#c9a227" stroke="#5c4a10"/>${t(110,70,"RF - IN",12)}<circle cx="110" cy="104" r="22" fill="#eee" stroke="#444" stroke-width="2"/><circle cx="110" cy="104" r="13" fill="#fff" stroke="#444"/><circle cx="110" cy="104" r="3" fill="#444"/>
+ ${t(198,66,"DVI-D")}<rect x="164" y="71" width="68" height="13" rx="3" fill="#777"/>${t(198,112,"SC/APC IN",10)}<rect x="184" y="117" width="28" height="14" fill="#8bc34a" stroke="#444"/>${t(304,70,"COMMON INTERF.",10)}<rect x="264" y="96" width="80" height="11" fill="#222"/>${t(379,70,"USB")}<rect x="372" y="82" width="14" height="38" fill="#fff" stroke="#444" stroke-width="2"/>
+ <text x="8" y="186" font-family="Arial" font-size="14" font-weight="bold" fill="#0d2f5c">Unterseite</text><rect x="4" y="196" width="412" height="80" rx="16" fill="#44606a"/><rect x="18" y="204" width="384" height="64" rx="6" fill="#d3d8dc"/><circle cx="312" cy="238" r="12" fill="#333"/><circle cx="312" cy="238" r="3" fill="#ddd"/><text x="328" y="242" font-family="Arial" font-size="12" font-weight="bold" fill="#33424a">12 V</text>${R(r)}</svg>`;}
+/* ---------- Konstellationsdiagramm (Zeichenprinzip merBild aus EIE12-UeK-Lernfit) ---------- */
+const KM={q:{t:"QPSK",n:"DVB-S",b:2,min:4,max:20,fec:{"1/2":5,"2/3":6,"3/4":7,"5/6":8,"7/8":9},f0:"3/4",w:14},
+ p:{t:"8PSK",n:"DVB-S2",b:3,min:4,max:20,fec:{"2/3":7,"3/4":8,"5/6":10,"9/10":11},f0:"2/3",w:15},
+ 64:{t:"64QAM",n:"DVB-C",b:6,min:16,max:40,g:23,w:32},256:{t:"256QAM",n:"DVB-C",b:8,min:22,max:40,g:29,w:36}};
+function zeichne(c,m,mer,grenz){
+ const g=c.getContext("2d"),B=320,Z=m==="256"?1:2,psk=m==="q"||m==="p",N=m==="q"?4:8,sp=Math.pow(10,(mer-grenz-6)/10);
+ let r=7;const zf=()=>{r=(r*16807)%2147483647;return r/2147483647};
+ g.fillStyle="#000";g.fillRect(0,0,B,B);
+ const n=B/Z,D=new Float64Array(n*n),R=m==="q"?92:108;let L=0,d=0;
+ if(psk){const s=R*Math.pow(10,-mer/20)/Math.SQRT2;
+  for(let i=0;i<N;i++){const w=((m==="q"?45:0)+i*360/N)*Math.PI/180,a=160+R*Math.cos(w),b=160-R*Math.sin(w);
+   for(let y=0;y<n;y++)for(let x=0;x<n;x++)D[y*n+x]+=Math.exp(-((x*Z+1-a)**2+(y*Z+1-b)**2)/(2*s*s));}}
+ else{L=Math.sqrt(+m);d=300/L/2;const s=Math.max(d*Math.sqrt(2/3*(+m-1))*Math.pow(10,-mer/20)/Math.SQRT2,.8),A=new Float64Array(n);
+  for(let i=0;i<n;i++)for(let k=0;k<L;k++)A[i]+=Math.exp(-((i*Z+1-(160+(2*k-L+1)*d))**2)/(2*s*s));
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++)D[y*n+x]=A[x]*A[y];}
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){const e=D[y*n+x]*sp,zu=zf(),v=e*(.75+.5*zf());if(zu>1-Math.exp(-9*e))continue;
+  g.fillStyle=v>.72?"#e3170a":v>.48?"#ff8c00":v>.3?"#ffe600":v>.11?"#22b14c":"#2f5bff";g.fillRect(x*Z,y*Z,Z,Z);}
+ g.strokeStyle=psk?"#fff":"rgba(255,255,255,.6)";g.lineWidth=1;g.beginPath();
+ if(psk)for(let i=0;i<N/2;i++){const w=(m==="q"?i*90:22.5+i*45)*Math.PI/180,l=152;g.moveTo(160-l*Math.cos(w),160+l*Math.sin(w));g.lineTo(160+l*Math.cos(w),160-l*Math.sin(w));}
+ else for(let k=1;k<L;k++){const p=160+(2*k-L)*d;g.moveTo(p,10);g.lineTo(p,310);g.moveTo(10,p);g.lineTo(310,p);}
+ g.stroke();
+}
+const KC={};
+function konstBild([m,mer,gr]){const k=m+mer;if(!KC[k]){const c=document.createElement("canvas");c.width=c.height=320;zeichne(c,m,mer,gr);KC[k]=c.toDataURL();}return KC[k];}
+const nmFarbe=nm=>nm>=4?"g":nm>0?"y":"r";
+const de=(x,n=1)=>x.toFixed(n).replace(".",",").replace("-","−");
+/* ---------- Messbeispiele ---------- */
+const RNG=["SAT","TV","UKW","OPT.-EING.",">>>"];
+const M0=["HF","MODULATION","SYMBOLRATE","AFC","SAT SCAN"],MM=["HF","DIAGRAMM","SYMBOLRATE",">>>","2.FUNKTION"];
+const LNBL=["14V","18V","14V/22kHz","18V/22kHz","0V"];
+const BSP={
+ A:{name:"Beispiel A: DVB-S2",prog:"Das Erste HD",hf:11494,lo:9750,pol:"horizontal",band:"Low",lz:1,std:"DVBS2",mod:"8PSK",sr:"22000",lnb:"18V",mer:15.2,gr:7,fec:"2/3",pegel:"62.4",strom:"96",ber:"LBER<1.00e-8",cber:"6.20e-4",konst:"p"},
+ B:{name:"Beispiel B: DVB-S",prog:"RTL (SD)",hf:12188,lo:10600,pol:"horizontal",band:"High",lz:3,std:"DVBS",mod:"",sr:"27500",lnb:"18V/22kHz",mer:13.6,gr:7,fec:"3/4",pegel:"60.8",strom:"96",ber:"VBER<1.00e-8",cber:"8.50e-7",konst:"q"},
+ C:{name:"Wenig Reserve",prog:"Das Erste HD",hf:11494,lo:9750,pol:"horizontal",band:"Low",lz:1,std:"DVBS2",mod:"8PSK",sr:"22000",lnb:"18V",mer:9.4,gr:7,fec:"2/3",pegel:"48.3",strom:"96",ber:"LBER<1.00e-8",cber:"3.70e-2",konst:"p"}};
+function messung(b,x={}){const nm=b.mer-b.gr,hf=b!==BSP.B;return Object.assign({lock:"LOCK",std:b.std,mod:b.mod,sr:b.sr,lnb:b.lnb,mer:b.mer.toFixed(1),f:hf?(b.hf/1000).toFixed(3)+"GHz":(b.hf-b.lo)+"MHz",pegel:b.pegel,strom:b.strom,fec:b.fec,nm:nm.toFixed(1).padStart(4),nmf:nmFarbe(nm),ber:b.ber,cber:b.cber,m:MM,inv:hf?[0,4]:[4],prog:["Video:",("1 "+b.prog)]},x);}
+let bsp="A";
+function schritte3(){
+ const b=BSP[bsp],A=bsp==="A",zf=b.hf-b.lo;
+ // Ausgangslage absichtlich mit anderem Standard, damit jeder Schritt sichtbar etwas ändert
+ const g0={std:A?"DVBS":"DVBS2",sr:A?"27500":"22000",f:"950MHz",cur:2,m:M0,inv:[3]};
+ const g1={...g0,lnb:b.lnb,strom:b.strom},g2={...g1,std:b.std},g3={...g2,sr:b.sr};
+ const srl=["1 27500","2 22000","3 30000","4  4000","5  2400","6  6666","7 29500","8 29700"],s0=A?0:1,s1=1-s0,srp=n=>({pop:srl,sel:n,popt:"Symbolrate"});
+ const ziff=A?"11494".split(""):"1588".split("");
+ const fz=i=>{const v=ziff.slice(0,i).join("");return A?(+(v||0)/1000).toFixed(3)+"GHz":(v||"950")+"MHz"};
+ const fs=i=>{const f=fz(i);return{...g3,f,cur:f.length-4,inv:A?[0,3]:[3]}};
+ const S=[];
+ S.push({h:"Vorher: Daten des Transponders notieren",x:`<p>Ohne diese Angaben kannst du nichts einstellen:</p><table><tr><th>Programm</th><td>${b.prog}, Astra 19,2° Ost</td></tr><tr><th>Sendefrequenz</th><td>${de(b.hf/1000,3)} GHz</td></tr><tr><th>Polarisation</th><td>${b.pol} → 18 V</td></tr><tr><th>Band</th><td>${b.band}-Band → 22 kHz ${A?"aus":"an"}</td></tr><tr><th>Symbolrate</th><td>${de(+b.sr/1000,3).replace(",",".")} kBd</td></tr><tr><th>Standard</th><td>${A?"DVB-S2, 8PSK":"DVB-S, QPSK"}</td></tr></table><div class="merke"><b>Sat-ZF</b> = Sendefrequenz − Oszillatorfrequenz<br>${b.hf} MHz − ${b.lo} MHz = <b>${zf} MHz</b><br>Ab 11,7 GHz gilt das High-Band (10 600 MHz), darunter das Low-Band (9 750 MHz).</div>`,k:[],s:()=>({aus:1})});
+ S.push({h:"Anschließen und einschalten",x:`<ol><li><b>Adapter auf F</b> auf die Buchse <b>RF - IN</b> oben am Gerät stecken.</li><li>F-Messkabel an den Adapter und an die Sat-Buchse der Dose anschließen.</li><li><kbd>Ein/Aus</kbd> kurz drücken und etwa 5 Sekunden warten.</li></ol><div class="merke">Volle Messgenauigkeit erreicht das Gerät erst nach etwa 5 Minuten.</div><div class="warn">Keine Fremdspannung über 70 V (effektiv) an RF IN. Das zerstört den Eingang.</div>`,k:["PWR"],s:i=>i?g0:{aus:1}});
+ S.push({h:"Messbereich SAT wählen",x:`<ol><li><kbd>RANGE</kbd> drücken.</li><li><kbd>F1</kbd> <b>SAT</b> wählen.</li></ol><p>Danach steht links oben <b>SAT</b>. Das Gerät ist im Grundzustand.</p>`,k:["RANGE","F1"],s:i=>i===1?{...g0,m:RNG,inv:[0]}:g0});
+ const P=["SAT-ZF-Ebene","DiSEqC"],auf=Array(4-b.lz).fill("UP");
+ S.push({h:"Ebene einstellen: "+b.lnb,x:`<ol><li><kbd>LNB</kbd> drücken. <b>SAT-ZF-Ebene</b> ist markiert: <kbd>ENTER</kbd>.</li><li>Die Markierung steht auf dem Wert, der gerade gilt, hier <b>0V</b>. Mit <kbd>↑</kbd> auf <b>${LNBL[b.lz]}</b> gehen.</li><li><kbd>ENTER</kbd> drücken. Die rote LED <b>DC OUT</b> leuchtet.</li></ol><table><tr><th></th><th>Low (ohne 22 kHz)</th><th>High (22 kHz)</th></tr><tr><th>vertikal</th><td>14 V</td><td>14 V / 22 kHz</td></tr><tr><th>horizontal</th><td>18 V</td><td>18 V / 22 kHz</td></tr></table><div class="warn">DiSEqC und Unicable müssen aus sein. Steht oben statt der Spannung z. B. <b>P1/V/Hi</b>, ist DiSEqC noch aktiv.</div><div class="merke">Am Gerät stehen nur die Spannungen. Was vertikal und was horizontal ist, musst du selbst wissen.</div>`,k:["LNB","ENTER",...auf,"ENTER"],s:i=>i===0?g0:i===1?{...g0,pop:P,sel:0,rot:1}:i<7-b.lz?{...g0,pop:LNBL,sel:6-i,rot:1}:g1,led:i=>i>=7-b.lz});
+ S.push({h:"Standard wählen: "+(A?"DVB-S2":"DVB-S"),x:`<ol><li><kbd>F2</kbd> MODULATION drücken.</li><li><kbd>${A?"F2":"F1"}</kbd> ${A?"DVB-S2":"DVB-S"} wählen.</li><li><kbd>F5</kbd> ZURÜCK.</li></ol><div class="merke">Passt der Standard nicht, probiert das Gerät den anderen automatisch. Oben steht dann der Standard, den es wirklich empfängt.</div>`,k:["F2",A?"F2":"F1","F5"],s:i=>i===0?g1:i===1?{...g1,m:["DVB-S","DVB-S2","","","ZURÜCK"],inv:[A?0:1]}:i===2?{...g2,m:["DVB-S","DVB-S2","","","ZURÜCK"],inv:[A?1:0]}:g2,led:()=>1});
+ S.push({h:"Symbolrate einstellen",x:`<ol><li><kbd>F3</kbd> SYMBOLRATE drücken.</li><li>Mit <kbd>${A?"↓":"↑"}</kbd> <b>${b.sr}</b> wählen, <kbd>ENTER</kbd>.</li><li><b>setzen</b> mit <kbd>ENTER</kbd> bestätigen.</li></ol><div class="merke"><b>setzen</b> übernimmt den Wert. Mit <b>einstellen</b> gibst du einen eigenen Wert in kBd ein.<br>${b.sr} kBd = ${de(+b.sr/1000)} MSym/s</div><p>Markiert ist immer der Wert, der gerade gilt. Der Pfeil unten rechts zeigt: Es gibt eine zweite Seite mit weiteren Werten.</p>`,k:["F3",A?"DOWN":"UP","ENTER","ENTER"],s:i=>[g2,{...g2,...srp(s0)},{...g2,...srp(s1)},{...g2,pop:["setzen","einstellen"],sel:0},g3][i],led:()=>1});
+ if(A)S.push({h:"Sendefrequenz eingeben und messen",x:`<ol><li><kbd>F1</kbd> <b>HF</b> drücken. Das Feld wird hell: Du gibst jetzt die Sendefrequenz in GHz ein.</li><li><kbd>1</kbd> <kbd>1</kbd> <kbd>4</kbd> <kbd>9</kbd> <kbd>4</kbd> tippen. Die Ziffern rücken von rechts nach.</li><li><kbd>ENTER</kbd> startet die Messung.</li></ol><div class="merke">Das Gerät rechnet die Sat-ZF selbst aus. Werkseinstellung „Ku-Standard“: Es schaltet bei 11,7 GHz auch die 22 kHz passend. Um 14 V oder 18 V kümmerst du dich.</div>`,k:["F1",...ziff,"ENTER"],s:i=>i===0?g3:i<=6?fs(i-1):messung(b),led:()=>1});
+ else S.push({h:"Sat-ZF eingeben und messen",x:`<ol><li><b>HF</b> (F1) bleibt dunkel. Dann erwartet das Gerät die Sat-ZF in MHz.</li><li><kbd>1</kbd> <kbd>5</kbd> <kbd>8</kbd> <kbd>8</kbd> tippen.</li><li><kbd>ENTER</kbd> startet die Messung.</li></ol><div class="merke">Erlaubt sind 910 bis 2150 MHz. Bei anderen Werten springt das Gerät auf die nächste Grenze.</div><div class="warn">Bei der ZF-Eingabe musst du die Ebene selbst richtig einstellen, auch die 22 kHz. Dieselbe ZF gibt es in jeder Ebene.</div>`,k:[...ziff,"ENTER"],s:i=>i<=4?fs(i):messung(b),led:()=>1});
+ S.push({h:"LOCK? Dann Werte ablesen",x:`<ol><li><b>LOCK</b>: Das Gerät empfängt einen gültigen Datenstrom.</li><li><b>Pegel</b> ${b.pegel.replace(".",",")} dBµV</li><li><b>MER</b> ${de(b.mer)} dB</li><li><b>NM</b> ${de(b.mer-b.gr)} dB, das ist die Reserve.</li><li><b>${A?"LBER":"VBER"}</b> und <b>CBER</b>: die Bitfehler</li></ol><p>Was die Werte bedeuten, zeigt dir Abschnitt 4.</p><div class="warn"><b>UNLK statt LOCK?</b> Prüfe der Reihe nach: Ebene, Frequenz, Symbolrate, Kabel. Sonst ist das Signal zu schlecht oder es gibt dort keins.</div>`,k:[],r:["lock","pegel","mer","nm","ber"],s:()=>messung(b),led:()=>1});
+ S.push({h:"Konstellationsdiagramm aufrufen",x:`<ol><li>Mit <kbd>F4</kbd> <b>&gt;&gt;&gt;</b> im Menü weiterblättern.</li><li><b>KONST</b> wählen.</li><li><b>STOP</b> friert das Bild ein, <b>ZOOM</b> vergrößert ein Viertel.</li></ol><div class="offen">Seite und Taste für KONST. Blättere am Gerät mit <b>&gt;&gt;&gt;</b> weiter, bis <b>KONST</b> in der Menüleiste steht.</div><p>So sieht das Diagramm bei diesem Signal aus:</p>${kbild(b.konst,b.mer,b.gr)}`,k:["F4"],s:i=>i===0?messung(b):messung(b,NACH),led:()=>1});
+ S.push({h:"Messung beenden, Speisung aus",x:`<ol><li><kbd>HOME</kbd> beendet die Messung.</li><li><kbd>LNB</kbd> &gt; <b>SAT-ZF-Ebene</b> &gt; <b>0V</b>. Die LED <b>DC OUT</b> geht aus.</li><li>Erst dann das Kabel abziehen.</li></ol><div class="merke">Die Speisung liefert höchstens 500 mA. Bei einem Kurzschluss schaltet das Gerät sie selbst ab.</div>`,k:["HOME","LNB","ENTER",...Array(4-b.lz).fill("DOWN"),"ENTER"],s:i=>{const z=messung(b),g={...g3,f:z.f,cur:z.f.length-4,inv:A?[0,3]:[3]},n=4-b.lz;return i===0?z:i===1?g:i===2?{...g,pop:P,sel:0,rot:1}:i<=3+n?{...g,pop:LNBL,sel:b.lz+i-3,rot:1}:{...g,lnb:"",strom:""}},led:i=>i<=6-b.lz+1});
+ return S;
+}
+const G0={std:"DVBS2",sr:"22000",f:"950MHz",cur:2,m:M0,inv:[3]};
+const S1=[
+ {h:"Das Gerät im Überblick",x:"<ol><li><b>Bildschirm</b>: oben die Messwerte, unten die Menüleiste</li><li><b>F1 bis F5</b>: wählen die Felder der Menüleiste</li><li><b>Pfeiltasten</b>: Menüpunkt oder Ziffer ändern</li><li><b>Ein/Aus</b></li><li><b>Tastenfeld</b>: Ziffern und feste Funktionen</li></ol><div class='merke'>Tippe auf eine beliebige Taste in der Zeichnung. Oben steht dann, was sie macht.</div>",r:["schirm","ftasten","pfeile","PWR","block"],s:()=>G0},
+ {h:"Anschlüsse",o:["rf","usb","dvi","ci","opt","wlan","v12"],x:"<ol><li><b>RF - IN</b>: Messeingang (75 Ω). Erst den <b>Adapter auf F</b> aufstecken, dann das Messkabel anschrauben.</li><li><b>USB</b>: Messdaten und Screenshots speichern</li><li><b>DVI-D</b>: externer Bildschirm</li><li><b>Common Interface</b>: Schacht für ein CI-Modul</li><li><b>SC/APC IN</b>: optischer Eingang für Glasfaser. Klappe geschlossen lassen, nie hineinsehen.</li><li><b>WLAN</b>: Anschluss für die WLAN-Antenne</li><li><b>12 V</b>: Netzteil, 11 bis 15 V Gleichspannung (Unterseite)</li></ol><div class='warn'>Höchstens 70 V Fremdspannung (effektiv) an RF IN. Mehr zerstört den Eingang.</div>"},
+ {h:"Einschalten",r:["PWR"],k:["PWR"],x:"<ol><li><kbd>Ein/Aus</kbd> nur kurz drücken.</li><li>Etwa 5 Sekunden warten. Tasten, DC OUT und CHARGE leuchten kurz auf.</li><li>Erst danach erscheint ein Bild.</li></ol><div class='merke'>Nach etwa 5 Minuten misst das Gerät mit voller Genauigkeit. Schalte es also rechtzeitig ein.</div><p><b>Ausschalten:</b> <kbd>Ein/Aus</kbd> wieder kurz drücken. Es erscheint „Gerät schaltet sich ab“, etwa eine Sekunde später ist es aus.</p>",s:i=>i?G0:{aus:1,boot:0}},
+ {h:"Menüleiste und F1 bis F5",r:["menue","ftasten"],x:"<ol><li>Unten im Bildschirm stehen bis zu fünf Menüpunkte.</li><li>Die Taste <b>direkt darunter</b> wählt den Punkt.</li></ol><ul><li><b>Helles Feld</b> = Funktion ist an, hier AFC.</li><li><b>&gt;&gt;&gt;</b> und <b>&lt;&lt;&lt;</b> blättern zur nächsten Seite.</li><li><b>ZURÜCK</b> führt eine Ebene zurück.</li></ul><div class='merke'>Die Menüleiste wechselt: Vor der Messung stehen dort andere Punkte als bei LOCK.</div>",s:()=>G0},
+ {h:"Die wichtigsten Tasten",r:["RANGE","LNB","ENTER","HOME","ANALYZ","MODE"],x:"<ol><li><kbd>RANGE</kbd>: Messbereich wählen, z. B. SAT oder TV</li><li><kbd>LNB</kbd>: 14 V, 18 V, 22 kHz, DiSEqC, Unicable</li><li><kbd>ENTER</kbd>: bestätigen, Messung starten</li><li><kbd>HOME</kbd>: Messung beenden oder eine Ebene zurück</li><li><kbd>ANALYZ</kbd>: Spektrum anzeigen</li><li><kbd>MODE</kbd>: allgemeine Einstellungen</li></ol><div class='merke'>Nicht weiter gewusst? <kbd>HOME</kbd> bringt dich zurück.</div>",s:()=>G0},
+ {h:"Akku und Leuchten",r:["dc","charge","akku"],led:1,x:"<ol><li><b>DC OUT</b> rot: An RF IN liegt Spannung für das LNB an.</li><li><b>CHARGE</b> rot: Akku lädt. Grün: Akku ist voll.</li><li><b>Akkusymbol</b> im Bildschirm: Ladezustand</li></ol><ul><li>Der Akku reicht etwa 3 Stunden, mit LNB-Speisung kürzer.</li><li>Unter 0 °C lädt der Akku nicht. Lass das Gerät im Winter nicht im Auto.</li></ul><div class='warn'>Lüftungsschlitze frei halten. Liegt das Gerät lange in der Tasche auf einer ebenen Fläche, kann es zu heiß werden und schaltet dann ab.</div>",s:()=>({...G0,lnb:"18V",strom:"96"})}];
+/* ---------- Abschnitt 4: Messwerte ---------- */
+let w4="A",f4="nm";
+function werte(){if(w4==="D")return werteC();const b=BSP[w4],s2=b.std==="DVBS2",nm=b.mer-b.gr,p=b.pegel.replace(".",",");return{
+ lock:["Status","LOCK","<p><b>LOCK</b>: Das Gerät hat sich auf den Datenstrom eingerastet. Erst jetzt sind MER, NM und BER gültig.</p><p><b>UNLK</b>: kein gültiger Datenstrom. Gründe: falsche Ebene, Frequenz oder Symbolrate, zu schlechtes Signal oder dort sendet nichts.</p>"],
+ std:["Standard",s2?"DVBS2 8PSK":"DVBS",`<p>Der Standard, den das Gerät wirklich empfängt. ${s2?"<b>DVB-S2</b>, hier mit <b>8PSK</b>: 3 Bit je Symbol.":"<b>DVB-S</b> arbeitet mit <b>QPSK</b>: 2 Bit je Symbol."}</p><p>${s2?"DVB-S2 gibt es auch mit QPSK. Lies die Modulation deshalb immer ab.":"Der Nachfolger DVB-S2 nutzt meist 8PSK und überträgt damit mehr."}</p>`],
+ sr:["Symbolrate",b.sr,`<p><b>${b.sr} kBd</b> heißt: ${de(+b.sr/1000)} Millionen Symbole pro Sekunde.</p><p>Bruttodatenrate: ${de(+b.sr/1000)} MSym/s · ${s2?3:2} Bit = <b>${de(+b.sr/1000*(s2?3:2))} Mbit/s</b>. Ein Teil davon ist Fehlerschutz.</p>`],
+ lnb:["Ebene",b.lnb,`<p>Die Speisung, mit der LNB oder Multischalter umgeschaltet werden: 18 V = horizontal, ${b.band==="High"?"22 kHz = High-Band":"ohne 22 kHz = Low-Band"}.</p><p>Steht hier etwas wie <b>P1/V/Hi</b>, arbeitet das Gerät mit DiSEqC.</p>`],
+ mer:["MER",de(b.mer)+" dB",`<p>Modulationsfehlerverhältnis. Es zeigt, wie genau die Symbole ihren Sollpunkt treffen. <b>Größer ist besser.</b> Bei Sat zeigt das Gerät höchstens 20 dB an.</p><p>Die MER allein sagt noch nicht, wie viel Reserve du hast. Dafür brauchst du die <b>NM</b>.</p>`],
+ freq:["Frequenz",w4==="B"?"1588 MHz":"11,494 GHz",`<p>${w4==="B"?"Hier steht die <b>Sat-ZF</b> in MHz: 12188 − 10600 = 1588 MHz.":"Hier steht die <b>Sendefrequenz</b> in GHz, weil HF aktiv ist. Im Kabel liegt die Sat-ZF: 11494 − 9750 = 1744 MHz."}</p><p>Das <b>D</b> daneben steht für digital. Ein helles <b>!</b> heißt: Eine Empfängereinstellung ist verändert, z. B. AFC aus.</p>`],
+ pegel:["Pegel",p+" dBµV",`<p>Wie stark ist das Signal? Bezug: 0 dBµV = 1 µV.</p><table><tr><th>DVB-S/S2 an der Dose</th><th>von</th><th>bis</th></tr><tr><td>Norm EN 60728-1 (laut KWS)</td><td>47 dBµV</td><td>77 dBµV</td></tr><tr><td>Empfehlung KWS für die Praxis</td><td>47 dBµV</td><td>70 dBµV</td></tr></table><p>${p} dBµV liegt in beiden Bereichen${w4==="C"?", aber nur knapp über dem Minimum":""}.</p><div class='merke'>Ein guter Pegel heißt noch nicht gute Qualität. Schau immer auch auf die NM.</div>`],
+ strom:["LNB-Strom",b.strom+" mA","<p>So viel Strom fließt aus RF IN zum LNB oder Multischalter. Messbereich 0 bis 500 mA.</p><ul><li><b>0 mA</b>: Speisung aus, Kabel unterbrochen oder die Dose lässt keine Gleichspannung durch.</li><li><b>Sehr hoch</b>: Verdacht auf Kurzschluss.</li></ul><div class='offen'>Ob der Strom auch während der Messung angezeigt wird. Sicher siehst du ihn vor der Messung (<b>HOME</b>).</div>"],
+ fec:["FEC",b.fec,`<p>Fehlerschutz: Von ${b.fec.split("/")[1]} übertragenen Bits sind ${b.fec.split("/")[0]} Nutzbits. Der Rest repariert Fehler.</p><p><b>Mehr Schutz</b> (1/2) braucht weniger MER. <b>Weniger Schutz</b> (5/6, 9/10) braucht mehr MER. Deshalb hängt die Reserve von der FEC ab.</p>`],
+ nm:["NM",de(nm)+" dB",`<p>Noise Margin, die <b>Reserve</b> bis zum Ausfall. Das ist der wichtigste Wert.</p><p><b>NM = MER − Mindest-MER</b><br>${de(b.mer)} dB − ${b.gr} dB = <span class="nm ${nmFarbe(nm)}">${de(nm)} dB</span> (${s2?"8PSK":"QPSK"}, FEC ${b.fec})</p><ul><li><span class="nm g">grün</span> genug Reserve, mindestens 4 dB</li><li><span class="nm y">gelb</span> läuft noch, aber Regen oder Schnee können stören</li><li><span class="nm r">rot</span> keine Reserve, Ausfall droht</li></ul><p>In die Farbe rechnet das Gerät auch die Bitfehler ein.</p>${s2?"<div class='merke'><b>Dein Gerät zeigt etwas mehr oder weniger?</b> Die 7 dB sind gerundet. Das Gerät rechnet genauer. In einem Messbild von KWS sind es rund 6 dB: 14,8 dB − 8,8 dB. Es gilt immer die NM am Gerät.</div>":""}`],
+ ber:[s2?"LBER":"VBER","< 1 · 10⁻⁸",`<p>Bitfehlerverhältnis <b>nach</b> der ersten Fehlerkorrektur (${s2?"LDPC":"Viterbi"}). Kleiner ist besser. <b>1.00e-8</b> heißt 1 · 10⁻⁸: ein Fehler auf 100 Millionen Bit.</p><p>${s2?"Schlecht ab <b>1 · 10⁻⁷</b> (LBER bei DVB-S2).":"Schlecht ab <b>2 · 10⁻⁴</b>, gut unter <b>1 · 10⁻⁶</b> (VBER bei DVB-S)."}</p><p>Das Zeichen <b>&lt;</b> bedeutet: Beim Messen wurde kein Fehler gefunden.</p>`],
+ cber:["CBER",{A:"6,2 · 10⁻⁴",B:"8,5 · 10⁻⁷",C:"3,7 · 10⁻²"}[w4],`<p>Bitfehlerverhältnis <b>vor</b> der Fehlerkorrektur, also direkt vom Kabel. Kleiner ist besser.</p><p>CBER darf deutlich größer sein als ${s2?"LBER":"VBER"}. Genau dafür gibt es den Fehlerschutz. Steigt CBER, wird das Signal schlechter, auch wenn das Bild noch gut aussieht.</p>`]}}
+function werteC(){return{
+ lock:["Status","LOCK","<p><b>LOCK</b>: Das Gerät empfängt einen gültigen Datenstrom.</p><p><b>UNLK</b>: falscher Kanal, falsche Symbolrate, zu schlechtes Signal oder kein DVB-C auf diesem Kanal.</p>"],
+ std:["Standard","DVBC 256QAM","<p>Kabelfernsehen mit <b>256QAM</b>: 8 Bit je Symbol. Findet das Gerät mit deiner Einstellung nichts, probiert es auch 64QAM und 128QAM.</p>"],
+ sr:["Symbolrate","6900","<p><b>6900 kBd</b> = 6,9 Millionen Symbole pro Sekunde.</p><p>Bruttodatenrate: 6,9 MSym/s · 8 Bit = <b>55,2 Mbit/s</b>.</p>"],
+ mer:["MER","35,4 dB","<p>Zeigt, wie genau die Symbole ihren Sollpunkt treffen. Bei Kabel misst das Gerät bis 40 dB.</p><p>Die Werte sind viel höher als bei Sat. Das muss so sein, denn bei 256QAM liegen die Punkte sehr eng.</p>"],
+ freq:["Kanal","S25","<p><b>S</b> steht für Sonderkanal, <b>C</b> für einen normalen Kanal. S25 hat die Mittenfrequenz 338 MHz.</p><p>Mit <b>FREQUENZ</b> gibst du statt des Kanals direkt die Mittenfrequenz ein.</p>"],
+ pegel:["Pegel","63,4 dBµV","<table><tr><th>256QAM an der Dose</th><th>von</th><th>bis</th></tr><tr><td>Norm EN 60728-1 (laut KWS)</td><td>54 dBµV</td><td>74 dBµV</td></tr><tr><td>Empfehlung KWS für die Praxis</td><td>59 dBµV</td><td>69 dBµV</td></tr></table><p>63,4 dBµV liegt in beiden Bereichen.</p>"],
+ pe:["PE","0 / 00:00:45","<p>Paketfehler: Datenpakete, die der Fehlerschutz nicht mehr reparieren konnte. Dahinter steht die Zeit seit dem Abstimmen.</p><p>Der Zähler muss auf <b>0</b> bleiben. So findest du kurze Störungen, die du an MER und BER nicht siehst.</p>"],
+ nm:["NM","6,4 dB","<p>Reserve bis zum Ausfall. Bei Kabel hängt die Mindest-MER nur von der Modulation ab, nicht von einer FEC.</p><p><b>NM = MER − Mindest-MER</b><br>35,4 dB − 29 dB = <span class='nm g'>6,4 dB</span></p><p>Ab 4 dB ist genug Reserve da. Mehr als 10 dB zeigt das Gerät als <b>&gt;10,0 dB</b>.</p>"],
+ ber3:["BER","< 1 · 10⁻⁸","<p>Bei DVB-C gibt es nur <b>einen</b> Fehlerschutz (Reed-Solomon) und deshalb nur <b>eine</b> BER.</p><p>Gut unter <b>1 · 10⁻⁶</b>, schlecht über <b>2 · 10⁻⁴</b>.</p>"]}}
+const VB="20 30 380 288";
+function zeig4(){
+ const W=werte(),c=w4==="D";if(!W[f4])f4="nm";const b=BSP[w4],[t,v,x]=W[f4];
+ const fl=Object.keys(W).map(k=>{const [a,c,w,h]=FELD[k];return `<rect class="feld" data-f="${k}" x="${a}" y="${c}" width="${w}" height="${h}" fill="transparent"><title>${W[k][0]}</title></rect>`}).join("");
+ $("#inhalt").innerHTML=`<div class="voll"><div class="nr">4 · Anzeige lesen</div><h2>Tippe auf einen Messwert</h2><div class="wahl">${["A","B","C","D"].map(k=>`<button class="btn ${w4===k?"":"zweit"}" data-w="${k}">${{A:"DVB-S2, gut",B:"DVB-S, gut",C:"DVB-S2, wenig Reserve",D:"DVB-C, gut"}[k]}</button>`).join("")}</div>
+ <div class="konst"><div><svg id="gross" viewBox="${VB}" role="group" aria-label="Bildschirm mit Messwerten">${schirm(c?kabel(KAB.A):messung(b))}${ringe([f4])}${fl}</svg><div class="werte">${Object.keys(W).map(k=>`<button data-f="${k}" class="${k===f4?"akt":""}"><small>${W[k][0]}</small>${esc(W[k][1])}</button>`).join("")}</div></div>
+ <div id="erkl" aria-live="polite"><h2>${t}: ${esc(v)}</h2>${x}</div></div>
+ ${c?"</div>":`<h3>Unterlagen: „8PSK mindestens 14 dB“. Warum reicht am Gerät weniger?</h3><p>Unsere Unterlagen nennen feste Richtwerte für die MER: QPSK mindestens 11 dB, 8PSK mindestens 14 dB. Sie gelten pauschal, egal welche FEC gesendet wird, und lassen Puffer. Die NM rechnet dagegen mit der FEC des Senders:</p>
+ <table><tr><th>Signal</th><th>Mindest-MER (gerundet)</th><th>+ 4 dB Puffer</th><th>Richtwert</th></tr><tr><td>QPSK, FEC 3/4</td><td>7 dB</td><td>11 dB</td><td>11 dB</td></tr><tr><td>8PSK, FEC 2/3</td><td>7 dB</td><td>11 dB</td><td>14 dB (strenger)</td></tr><tr><td>8PSK, FEC 5/6</td><td>10 dB</td><td>14 dB</td><td>14 dB</td></tr></table>
+ <p>Mit dem Richtwert prüfst du schnell. Genau bewertest du mit der NM.</p></div>`}`;
+ document.querySelectorAll("[data-w]").forEach(e=>e.onclick=()=>{w4=e.dataset.w;zeig4()});
+ document.querySelectorAll("[data-f]").forEach(e=>e.onclick=()=>{f4=e.dataset.f;zeig4()});
+}
+/* ---------- Abschnitt 5 ---------- */
+let km="q",kf={q:"3/4",p:"2/3"},kw={q:14,p:15,64:32,256:36};
+function zeig5(){
+ const m=KM[km];
+ $("#inhalt").innerHTML=`<div class="voll"><div class="nr">5 · Konstellationsdiagramm</div><h2>Schiebe die MER und beobachte die Punktwolken</h2><div class="wahl">${["q","p","64","256"].map(k=>`<button class="btn ${km===k?"":"zweit"}" data-m="${k}">${KM[k].t}<br><small>${KM[k].n}</small></button>`).join("")}</div>
+ <div class="konst"><div><canvas id="kb" width="320" height="320" role="img"></canvas></div><div>
+ ${m.fec?`<p style="margin:0 0 4px"><b>FEC</b></p><div class="wahl">${Object.keys(m.fec).map(f=>`<button class="btn ${kf[km]===f?"":"zweit"}" data-fec="${f}">${f}</button>`).join("")}</div>`:""}
+ <label for="ks"><b>MER: <span id="kv"></span></b></label><input type="range" id="ks" min="${m.min}" max="${m.max}" step="0.5" value="${kw[km]}">
+ <p id="kn"></p><p id="kt"></p>
+ <div class="merke">${m.t}: ${2**m.b} Sollpunkte, also ${m.b} Bit je Symbol. ${{q:"Nur 4 Punkte mit viel Abstand: sehr robust.",p:"Die Punkte liegen enger als bei QPSK. Dafür passt mehr hinein.",64:"Dafür muss das Signal sauber sein. Üblich im Kabel und bei DVB-T2, nicht über Satellit.",256:"Sehr enge Felder. Deshalb braucht 256QAM die höchste MER."}[km]}</div>
+ <p><b>Farben:</b> außen blau, dann grün und gelb, innen rot. Rot heißt: Hier landen die meisten Symbole.</p><ul><li><b>Kleine Wolken mit rotem Kern</b>: gutes Signal</li><li><b>Große Wolken ohne roten Kern</b>: verrauscht, oft zu wenig Pegel</li><li><b>Punkte über der weißen Linie</b>: Das Symbol wird falsch gelesen.</li></ul></div></div></div>`;
+ document.querySelectorAll("[data-m]").forEach(e=>e.onclick=()=>{km=e.dataset.m;zeig5()});
+ document.querySelectorAll("[data-fec]").forEach(e=>e.onclick=()=>{kf[km]=e.dataset.fec;zeig5()});
+ $("#ks").oninput=e=>{kw[km]=+e.target.value;mal5()};mal5();
+}
+function mal5(){const m=KM[km],gr=m.fec?m.fec[kf[km]]:m.g,w=kw[km],nm=w-gr,f=nmFarbe(nm);
+ zeichne($("#kb"),km,w,gr);$("#kv").textContent=de(w)+" dB";
+ $("#kn").innerHTML=`NM = ${de(w)} dB − ${gr} dB = <span class="nm ${f}">${de(nm)} dB</span>${m.fec?"":`<br><small>Das Gerät zeigt bei Kabel höchstens „&gt;10,0 dB“ an.</small>`}`;
+ $("#kt").textContent={g:"Genug Reserve: Der Puffer von 4 dB ist eingehalten.",y:"Das Bild läuft noch, aber der Puffer von 4 dB fehlt.",r:"Keine Reserve: Bildfehler oder UNLK."}[f];
+ $("#kb").setAttribute("aria-label",`Konstellationsdiagramm ${m.t} bei ${de(w)} dB MER`);}
+/* ---------- Abschnitt 7: DVB-C als Simulation ---------- */
+const KAB={A:{name:"Gutes Signal",pegel:"63.4",mer:35.4,ber:"BER<1.00e-8"},B:{name:"Schlechtes Signal",pegel:"51.2",mer:30.6,ber:"BER=5.60e-5"}};
+const TV0=["KANAL","FREQUENZ","ANA/DIG","MODULATION",">>>"],TVM=["KANAL","FREQUENZ","ANA/DIG",">>>","2.FUNKTION"],TV2=["<<<","SYMBOLRATE","","",""];
+let kb7="A";
+function kabel(k,x={}){const nm=k.mer-29;return Object.assign({tv:1,lock:"LOCK",std:"DVBC",mod:"256QAM",sr:"  6900",mer:k.mer.toFixed(1),f:"S 25",pegel:k.pegel,pe:"  0/00:00:45",nm:nm.toFixed(1).padStart(4),nmf:nmFarbe(nm),ber3:k.ber,m:TVM,inv:[0,4],prog:["Video:","1 Programm 1","2 Programm 2","3 Programm 3"]},x)}
+function schritte7(){
+ const k=KAB[kb7],nm=k.mer-29,gut=kb7==="A";
+ const a={tv:1,std:"B/G",sr:"",f:"C 21",cur:3,ad:"A",m:["KANAL","FREQUENZ","ANA/DIG","TONTRÄGER",">>>"],inv:[0]},d0={...a,ad:"D",std:"DVBC",mod:"64QAM",sr:"  6875",m:TV0},d1={...d0,mod:"256QAM"},d2={...d1,sr:"  6900"};
+ return[
+ {h:"Vorher: Daten des Kanals notieren",x:`<div class="merke"><b>Simulation:</b> Im Labor gibt es zurzeit kein DVB-C-Signal. Hier übst du die Bedienung trotzdem.</div><table><tr><th>Kanal</th><td>S25 (Mittenfrequenz 338 MHz)</td></tr><tr><th>Modulation</th><td>256QAM</td></tr><tr><th>Symbolrate</th><td>6900 kBd</td></tr></table><p>Welche Kanäle belegt sind, legt der Kabelnetzbetreiber fest. Mittenfrequenz der Sonderkanäle ab S21:<br>306 MHz + (25 − 21) · 8 MHz = <b>338 MHz</b></p><p>Anders als bei Sat brauchst du <b>keine LNB-Speisung</b> und keine Ebene.</p>`,k:[],s:()=>a},
+ {h:"Messbereich TV wählen",x:`<ol><li>Adapter auf <b>RF - IN</b> stecken und das Messkabel zur TV-Buchse der Dose führen.</li><li><kbd>RANGE</kbd> drücken und <kbd>F2</kbd> <b>TV</b> wählen.</li></ol><p>Links oben steht jetzt <b>TV</b>.</p><div class="warn">Die LED <b>DC OUT</b> muss aus sein. In einer Kabelanlage hat die Speisung nichts zu suchen.</div>`,k:["RANGE","F2"],s:i=>i===0?G0:i===1?{...G0,m:RNG,inv:[0]}:a},
+ {h:"Auf digital umschalten",x:`<ol><li>In der Mitte steht <b>A</b> für analog oder <b>D</b> für digital.</li><li>Steht dort A, drücke <kbd>F3</kbd> <b>ANA/DIG</b>.</li></ol><div class="merke">Steht dort schon <b>D</b>, lässt du die Taste in Ruhe.</div>`,k:["F3"],s:i=>i?d0:a},
+ {h:"Modulation wählen: 256QAM",x:`<ol><li><kbd>F4</kbd> <b>MODULATION</b> drücken.</li><li><kbd>F1</kbd> <b>DVB-C</b> wählen.</li><li><kbd>F5</kbd> <b>256QAM</b> wählen.</li></ol><div class="merke">Passt die Einstellung nicht, probiert das Gerät 64QAM, 128QAM und 256QAM selbst durch.</div><p>F1 bis F5 stehen für 16, 32, 64, 128 und 256QAM.</p><p>Danach schließt sich das Menü von selbst.</p>`,k:["F4","F1","F5"],s:i=>[d0,{...d0,m:["DVB-C","DOCSIS","DVB-T","DVB-T2","ZURÜCK"],inv:[0]},{...d0,m:["16QAM","32QAM","64QAM","128QAM","256QAM"],inv:[2]},d1][i]},
+ {h:"Symbolrate einstellen",x:`<ol><li><kbd>F5</kbd> <b>&gt;&gt;&gt;</b> blättert auf die zweite Seite.</li><li><kbd>F2</kbd> <b>SYMBOLRATE</b> drücken.</li><li><b>6900</b> wählen, <kbd>ENTER</kbd>.</li><li><kbd>F1</kbd> <b>&lt;&lt;&lt;</b> blättert zurück.</li></ol><div class="merke">Zur Auswahl stehen 6900, 6875 und 6111 kBd. Auch hier sucht das Gerät selbst weiter, wenn dein Wert nicht passt.</div>`,k:["F5","F2","ENTER","F1"],s:i=>[d1,{...d1,m:TV2,inv:[]},{...d1,m:TV2,inv:[],pop:["1 6900","2 6875","3 6111"],sel:0},{...d2,m:TV2,inv:[]},d2][i]},
+ {h:"Kanal eingeben und messen",x:`<ol><li><kbd>F1</kbd> <b>KANAL</b> drücken: Aus <b>C</b> wird <b>S</b> (Sonderkanal). War vorher <b>FREQUENZ</b> hell, schaltet F1 zuerst auf die Kanaleingabe um.</li><li><kbd>2</kbd> <kbd>5</kbd> tippen.</li><li><kbd>ENTER</kbd> startet die Messung.</li></ol><div class="merke">Du kennst nur die Frequenz? Mit <kbd>F2</kbd> <b>FREQUENZ</b> gibst du bei DVB-C die <b>Mittenfrequenz</b> ein, hier 338 MHz.</div>`,k:["F1","2","5","ENTER"],s:i=>[d2,{...d2,f:"S 21"},{...d2,f:"S  2"},{...d2,f:"S 25"},kabel(k)][i]},
+ {h:"LOCK? Dann Werte ablesen",x:`<ol><li><b>LOCK</b>: gültiger Datenstrom</li><li><b>Pegel</b> ${k.pegel.replace(".",",")} dBµV, Norm für 256QAM: 54 bis 74 dBµV</li><li><b>MER</b> ${de(k.mer)} dB</li><li><b>NM</b> ${de(k.mer)} dB − 29 dB = <span class="nm ${nmFarbe(nm)}">${de(nm)} dB</span></li><li><b>PE</b>: Paketfehler und Messzeit</li><li><b>BER</b> ${gut?"unter 1 · 10⁻⁸":"5,6 · 10⁻⁵"}</li></ol>${gut?"<div class='merke'>Alles in Ordnung: Pegel im Bereich, mehr als 4 dB Reserve, keine Paketfehler.</div>":"<div class='warn'>Das Bild läuft noch, aber der Pegel liegt unter 54 dBµV und die Reserve ist zu klein. Miss am Verstärker und an der Dose davor, wo der Pegel verloren geht.</div>"}`,k:[],r:["lock","pegel","mer","nm","pe","ber3"],s:()=>kabel(k)},
+ {h:"Konstellationsdiagramm ansehen",x:`<ol><li>Mit <kbd>F4</kbd> <b>&gt;&gt;&gt;</b> weiterblättern.</li><li><b>KONST</b> wählen.</li></ol><p>${gut?"Kleine Punkte mitten in den Feldern: Das Signal ist sauber.":"Die Punkte sind zu Wolken verlaufen und füllen fast das ganze Feld. Wechsle oben zum guten Signal und vergleiche."}</p><div class="offen">Seite und Taste für KONST. Blättere am Gerät mit <b>&gt;&gt;&gt;</b> weiter, bis <b>KONST</b> in der Menüleiste steht.</div>${kbild("256",k.mer,29)}`,k:["F4"],s:i=>i===0?kabel(k):kabel(k,NACH)},
+ {h:"Messung beenden",x:`<ol><li><kbd>HOME</kbd> beendet die Messung.</li><li>Trage Kanal, Modulation, Pegel, MER, NM, BER und PE mit Messzeit ins Protokoll ein.</li></ol><p>Du kannst auch einfach eine neue Kanalnummer tippen. Dann beginnt die nächste Messung.</p>`,k:["HOME"],s:i=>i?{...d2,f:"S 25"}:kabel(k)}];}
+const NACH={prog:null,pop:["Diese Menüseite wird","im Januar 2027","nachgereicht."],m:["","","","",""],inv:[]};
+const kbild=(m,mer,gr)=>`<p><img src="${konstBild([m,mer,gr])}" width="220" height="220" alt="Beispiel für das Konstellationsdiagramm" style="border-radius:6px;max-width:100%"></p>`;
+/* ---------- Abschnitt 2: Welcher Messmodus? ---------- */
+const MOD=[
+ ["Sat-Dose oder LNB","DVB-S / DVB-S2","RANGE > SAT","Satellitenfernsehen, 910 bis 2150 MHz. Du brauchst die LNB-Speisung für die richtige Ebene. DVB-S und DVB-S2 erkennt das Gerät selbst.","Ablauf Schritt für Schritt: Abschnitt 3.",()=>messung(BSP.A)],
+ ["Kabeldose","DVB-C","RANGE > F2 TV > F4 MODULATION > F1 DVB-C","Kabelfernsehen mit 64QAM oder 256QAM. Keine LNB-Speisung! Es gibt nur eine BER und keine FEC.","Ablauf Schritt für Schritt: Abschnitt 7.",()=>kabel(KAB.A)],
+ ["Dachantenne für TV","DVB-T2","RANGE > F2 TV > F4 MODULATION > F4 DVB-T2","Fernsehen über Antenne, im Labor vom Ochsenkopf. Kanal eingeben, Bandbreite auf AUTO lassen. Angezeigt werden auch FEC und Guard-Intervall (GI).","Eine aktive Antenne braucht Fernspeisung. Kläre vorher, welche Spannung sie verträgt.",()=>({tv:1,lock:"LOCK",std:"DVBT2",mod:"64QAM",sr:"",mer:"24.6",f:"C 40",pegel:"58.2",strom:"",fec:"3/4",nm:" 6.6",nmf:"g",ber:"LBER<1.00e-8",cber:"8.10e-4",m:TVM,inv:[0,4],prog:["Video:","1 Programm 1","2 Programm 2"]})],
+ ["Überblick: Was ist auf dem Kabel?","Spektrum","ANALYZ","Zeigt alle Signale auf einmal. Du siehst Schräglage, fehlende Transponder und Störer. Der Messbereich (SAT oder TV) muss vorher stimmen.","Vor der Messung (HOME) zeigt ANALYZ den ganzen Bereich. Während einer Messung zeigt es nur den Ausschnitt um die Messfrequenz. Der Cursor bewegt sich mit den Pfeiltasten links und rechts.",()=>({spek:"sat"})],
+ ["Warum ist die Qualität schlecht?","Konstellation","bei LOCK: >>> > KONST","Zeigt, wie genau die Symbole treffen. Aus der Form der Wolken erkennst du die Ursache, z. B. Rauschen oder einen Störer.","Ausprobieren kannst du das in Abschnitt 5.",()=>messung(BSP.A,{prog:null,konst:["p",15.2,7],m:["","","","",""],inv:[]})],
+ ["Ab und zu Klötzchen im Bild","Paketfehler PE","bei LOCK: >>> > PE-INFO","Zählt alle Pakete, die nicht mehr zu reparieren waren. Nur so findest du kurze Störungen. Lass die Messung länger laufen.","Der Zähler startet mit jeder neuen Frequenz- oder Kanaleingabe bei 0.",()=>messung(BSP.A,{pe:"  0/00:12:30"})],
+ ["Antenne ausrichten","Pegelton","bei LOCK: >>> > PEGEL AKU.","Du stehst an der Schüssel und siehst das Gerät nicht: Der Ton wird höher, wenn der Pegel steigt.","Richte zum Schluss immer nach der größten NM aus, nicht nur nach dem Ton. Der höchste Pegel kann auch vom falschen Satelliten kommen. Prüfe deshalb die Programmliste.",()=>messung(BSP.A)]];
+const FRAG=[
+ ["Beim Kunden ruckelt das Sat-Bild ein- bis zweimal pro Stunde kurz. Pegel und NM sind gut.",5,"MER und BER zeigen kurze Störungen oft nicht. Der Paketfehlerzähler sammelt sie über längere Zeit."],
+ ["Du willst sehen, ob die hohen Frequenzen im Kabel zu stark gedämpft werden.",3,"Im Spektrum siehst du die Schräglage: Es fällt zu hohen Frequenzen hin ab."],
+ ["An einer Dose im Mietshaus mit Kabelanschluss sollst du Pegel und MER messen.",1,"Kabelanschluss heißt DVB-C, also Bereich TV und ohne LNB-Speisung."],
+ ["Du misst Das Erste HD an der Messwand mit Multischalter.",0,"Ein Multischalter verteilt Sat-Signale. Du brauchst den Bereich SAT und die passende Ebene."],
+ ["Die NM ist klein, der Pegel aber in Ordnung. Du suchst die Ursache.",4,"Die Form der Punktwolken verrät, ob das Signal verrauscht ist oder ein Störer dazukommt."],
+ ["Du drehst die Antenne zum Ochsenkopf und willst danach die Qualität messen.",2,"Vom Ochsenkopf kommt das Fernsehen über DVB-T2, also Bereich TV."]];
+let m2=0,q2=0,a2=null;
+function zeig2(){
+ const [w,t,p,x,y,sc]=MOD[m2],[f,l,e]=FRAG[q2];
+ $("#inhalt").innerHTML=`<div class="voll"><div class="nr">2 · Messmodus wählen</div><h2>Was willst du wissen?</h2><div class="karten">${MOD.map((m,j)=>`<button data-mo="${j}" class="${j===m2?"akt":""}"><b>${m[0]}</b>${m[1]}</button>`).join("")}</div>
+ <div class="konst"><div><svg viewBox="20 30 380 288" role="img" aria-label="Bildschirm ${t}">${schirm(sc())}</svg></div><div><h2>${t}</h2><div class="pfad">${esc(p)}</div><p>${x}</p><div class="merke">${y}</div>${p.includes("LOCK")?`<div class="offen">Die genaue Taste. Blättere mit <b>&gt;&gt;&gt;</b>, bis der Punkt in der Menüleiste steht.</div>`:""}</div></div>
+ <hr class="trenn"><h3>Welcher Modus passt? (${q2+1} von ${FRAG.length})</h3><div class="frage"><p style="margin-top:0">${f}</p><div class="wahl">${MOD.slice(0,6).map((m,j)=>`<button class="btn zweit" data-an="${j}">${m[1]}</button>`).join("")}</div><div aria-live="polite">${a2===null?"":`<div class="rm ${a2===l?"":"f"}"><b>${a2===l?"Richtig.":"Noch nicht."}</b> ${a2===l?e:`Schau dir oben „${MOD[a2][1]}“ an und überlege noch einmal.`}</div>`}</div></div><button class="btn" id="n2">Nächste Situation ▶</button></div>`;
+ document.querySelectorAll("[data-mo]").forEach(b=>b.onclick=()=>{m2=+b.dataset.mo;zeig2()});
+ document.querySelectorAll("[data-an]").forEach(b=>b.onclick=()=>{a2=+b.dataset.an;zeig2()});
+ $("#n2").onclick=()=>{q2=(q2+1)%FRAG.length;a2=null;zeig2()};
+}
+/* ---------- Abschnitt 6: Bewerten ---------- */
+const PG={s:["DVB-S/S2",47,77,47,70],c64:["DVB-C 64QAM",47,67,53,63],c256:["DVB-C 256QAM",54,74,59,69],t2:["DVB-T2 64QAM",45,74,45,70]};
+let p6="s",v6=62,peT=null,f6=0,a6=null;
+const FALL=[
+ ["DVB-S2, 8PSK, FEC 2/3",{Pegel:"63,0 dBµV",MER:"14,6 dB",NM:["7,6 dB","g"],LBER:"< 1 · 10⁻⁸",PE:"0 in 30 min"},0,"Pegel im empfohlenen Bereich, NM über 4 dB, keine Paketfehler."],
+ ["DVB-S, QPSK, FEC 3/4",{Pegel:"44,5 dBµV",MER:"9,2 dB",NM:["2,2 dB","y"],VBER:"3,0 · 10⁻⁷",PE:"0 in 10 min"},2,"Der Pegel liegt unter 47 dBµV, und die Reserve ist kleiner als 4 dB. Das Bild läuft noch, aber die Anlage muss nachgebessert werden."],
+ ["DVB-C, 64QAM",{Pegel:"58,0 dBµV",MER:"35,2 dB",NM:[">10,0 dB","g"],BER:"< 1 · 10⁻⁸",PE:"214 in 10 min"},2,"NM und BER sehen gut aus, aber 214 Paketfehler bedeuten sichtbare Bildfehler. Verdacht: lockerer Stecker oder Störimpulse durch eine undichte Stelle."],
+ ["DVB-C, 256QAM",{Pegel:"75,6 dBµV",MER:"30,1 dB",NM:["1,1 dB","y"],BER:"1,2 · 10⁻⁴",PE:"3 in 10 min"},2,"Der Pegel liegt über 74 dBµV. Mehr Pegel hilft hier nicht: Ein Verstärker ist vermutlich übersteuert, deshalb ist die MER so schlecht."],
+ ["DVB-S2, 8PSK, FEC 3/4",{Pegel:"73,5 dBµV",MER:"14,3 dB",NM:["6,3 dB","g"],LBER:"< 1 · 10⁻⁸",PE:"0 in 30 min"},1,"Die Norm (bis 77 dBµV) ist eingehalten, die Empfehlung von KWS (bis 70 dBµV) nicht. Manche Empfänger vertragen so viel Pegel schlecht."],
+ ["DVB-C, 256QAM",{Pegel:"64,2 dBµV",MER:"35,4 dB",NM:["6,4 dB","g"],BER:"< 1 · 10⁻⁸",PE:"0 in 30 min"},0,"Alle Werte passen: Pegel im empfohlenen Bereich, NM über 4 dB, keine Paketfehler."]];
+const URT=["In Ordnung","Grenzwertig","Nicht in Ordnung"];
+function zeig6(){
+ clearInterval(peT);const [t,w,l,e]=FALL[f6];
+ $("#inhalt").innerHTML=`<div class="voll"><div class="nr">6 · Messung bewerten</div><h2>Drei Fragen an jede Messung</h2><ol><li>Liegt der <b>Pegel</b> im erlaubten Bereich?</li><li>Ist die <b>NM</b> mindestens 4 dB?</li><li>Bleibt der <b>Paketfehlerzähler</b> auf 0?</li></ol><p>Nur wenn du dreimal Ja sagst, ist die Dose in Ordnung. Liegt der Pegel in der Norm, aber außerhalb der Empfehlung, ist sie <b>grenzwertig</b>.</p>
+ <hr class="trenn"><h3>1 Pegel an der Dose</h3><div class="wahl">${Object.keys(PG).map(k=>`<button class="btn ${p6===k?"":"zweit"}" data-pg="${k}">${PG[k][0]}</button>`).join("")}</div><label for="ps"><b>Gemessener Pegel: <span id="pv"></span></b></label><input type="range" id="ps" min="35" max="85" step="0.5" value="${v6}"><div id="pb" style="max-width:640px"></div><div id="pt"></div>
+ <hr class="trenn"><h3>2 Reserve (NM)</h3><table><tr><th>Farbe</th><th>Bedeutung</th><th>Was tun?</th></tr><tr><td><span class="nm g">ab 4 dB</span></td><td>fehlerfrei mit genug Reserve</td><td>So hoch wie möglich einstellen, dann ins Protokoll.</td></tr><tr><td><span class="nm y">0 bis 4 dB</span></td><td>noch fehlerfrei, wird schnell instabil</td><td>Ursache suchen und nachbessern.</td></tr><tr><td><span class="nm r">0 dB und weniger</span></td><td>keine Reserve, bald UNLK</td><td>So nicht übergeben.</td></tr></table><p>Die Farbe am Gerät hängt auch von den Bitfehlern ab. Die 4 dB sind der Puffer, den KWS empfiehlt.</p>
+ <hr class="trenn"><h3>3 Paketfehler (PE)</h3><p>Starte die Zählung. Hier läuft die Zeit 60-mal schneller.</p><div class="wahl"><button class="btn" data-pe="0">Saubere Anlage</button><button class="btn" data-pe="1">Lockerer Stecker</button><button class="btn zweit" data-pe="x">Stopp</button></div><div id="pe">PE=  0/00:00:00</div><p id="pet" aria-live="polite">Grenze: höchstens ein Paketfehler pro Stunde. Eine Messung von wenigen Sekunden reicht dafür nicht.</p>
+ <hr class="trenn"><h3>Bewerte selbst (${f6+1} von ${FALL.length})</h3><div class="frage"><b>${t}</b><table>${Object.entries(w).map(([k,v])=>`<tr><th>${k}</th><td>${Array.isArray(v)?`<span class="nm ${v[1]}">${esc(v[0])}</span>`:esc(v)}</td></tr>`).join("")}</table><div class="wahl">${URT.map((u,j)=>`<button class="btn zweit" data-ur="${j}">${u}</button>`).join("")}</div><div aria-live="polite">${a6===null?"":`<div class="rm ${a6===l?"":"f"}"><b>${a6===l?"Richtig.":"Noch nicht."}</b> ${a6===l?e:"Geh die drei Fragen von oben der Reihe nach durch. Vergleiche den Pegel mit Norm und Empfehlung."}</div>`}</div></div><button class="btn" id="n6">Nächste Messung ▶</button>
+ <hr class="trenn"><h3>Kein LOCK? So suchst du den Fehler</h3><ol><li>Stimmt der <b>Messbereich</b> (SAT oder TV)?</li><li>Sat: Stimmt die <b>Ebene</b>? Leuchtet <b>DC OUT</b>?</li><li>Stimmen <b>Frequenz</b> oder Kanal? Sat-ZF und Sendefrequenz nicht verwechseln.</li><li>Stimmen <b>Symbolrate</b> und Standard?</li><li>Sitzt der <b>Stecker</b>? Anderes Messkabel probieren.</li><li>Mit <kbd>ANALYZ</kbd> nachsehen, ob überhaupt ein Signal ankommt.</li></ol></div>`;
+ document.querySelectorAll("[data-pg]").forEach(b=>b.onclick=()=>{p6=b.dataset.pg;zeig6()});
+ $("#ps").oninput=e=>{v6=+e.target.value;mal6()};
+ document.querySelectorAll("[data-ur]").forEach(b=>b.onclick=()=>{a6=+b.dataset.ur;zeig6()});
+ $("#n6").onclick=()=>{f6=(f6+1)%FALL.length;a6=null;zeig6()};
+ document.querySelectorAll("[data-pe]").forEach(b=>b.onclick=()=>zaehl(b.dataset.pe));mal6();
+}
+function mal6(){const [t,a,b,c,d]=PG[p6],X=v=>30+(v-35)*11.2,v=v6;
+ $("#pv").textContent=de(v)+" dBµV";
+ $("#pb").innerHTML=`<svg viewBox="0 0 620 96" role="img" aria-label="Pegelbereich ${t}"><rect x="30" y="34" width="560" height="26" fill="#ef9a9a"/><rect x="${X(a)}" y="34" width="${(b-a)*11.2}" height="26" fill="#ffe082"/><rect x="${X(c)}" y="34" width="${(d-c)*11.2}" height="26" fill="#81c784"/>${[...new Set([a,b,c,d])].map(z=>`<text x="${X(z)}" y="78" text-anchor="middle" font-family="Arial" font-size="15">${z}</text>`).join("")}<text x="590" y="94" text-anchor="end" font-family="Arial" font-size="12">dBµV</text><path d="M${X(v)-9} 12h18l-9 18z" fill="#0d2f5c"/><line x1="${X(v)}" y1="28" x2="${X(v)}" y2="62" stroke="#0d2f5c" stroke-width="3"/></svg>`;
+ const n=v>=a&&v<=b,p=v>=c&&v<=d;
+ $("#pt").innerHTML=`<p><b>${t}:</b> Norm EN 60728-1 (laut KWS) ${a} bis ${b} dBµV, Empfehlung KWS ${c} bis ${d} dBµV.</p><div class="rm ${n?"":"f"}">${p?"Im empfohlenen Bereich.":n?"In der Norm, aber außerhalb der Empfehlung für die Praxis.":v<a?"Zu niedrig. Der Empfänger bekommt zu wenig Signal, das Rauschen gewinnt.":"Zu hoch. Der Empfänger kann übersteuern."}</div>`;}
+function zaehl(m){clearInterval(peT);if(m==="x")return;let t=0,c=0;const S=[9,10,31,52,53];
+ peT=setInterval(()=>{const e=$("#pe");if(!e)return clearInterval(peT);t+=30;if(m==="1"&&S.includes(t/30))c+=7+t%50;
+  e.textContent=`PE=${String(c).padStart(3)}/${[t/3600|0,(t/60|0)%60,t%60].map(z=>String(z).padStart(2,"0")).join(":")}`;
+  $("#pet").innerHTML=c?`<b>${c} Paketfehler.</b> Sie kommen in Schüben. Dazwischen sieht alles gut aus. Das passt zu einem Wackelkontakt.`:"Noch kein Fehler. Weiter beobachten.";
+  if(t>=1800){clearInterval(peT);$("#pet").innerHTML=c?`<b>${c} Paketfehler in 30 Minuten: nicht in Ordnung.</b> Stecker und Dosen prüfen.`:"<b>0 Paketfehler in 30 Minuten: in Ordnung.</b>"}},500)}
+/* ---------- Steuerung ---------- */
+const TAB=[[1,"Gerät kennenlernen"],[2,"Messmodus wählen"],[3,"DVB-S/S2 messen"],[4,"Anzeige lesen"],[5,"Konstellation"],[6,"Bewerten"],[7,"DVB-C"]];
+let tab=1,n=0,i=0,timer=null,fertig={1:0,3:0,7:0};
+TAB.forEach(([k,t])=>{const b=document.createElement("button");b.id="t"+k;b.textContent=k+" "+t; b.onclick=()=>{stop();tab=k;n=i=0;zeige()};$("#tabs").appendChild(b)});
+const liste=()=>tab===3?schritte3():tab===7?schritte7():S1;
+function zeige(hinweis){
+ TAB.forEach(([k])=>$("#t"+k).classList.toggle("akt",k===tab));
+ clearInterval(peT);if(tab===4)return zeig4();if(tab===5)return zeig5();if(tab===2)return zeig2();if(tab===6)return zeig6();
+ const S=liste(),s=S[n],k=s.k||[],naechste=k[i];
+ fertig[tab]=Math.max(fertig[tab],n);
+ const led=s.led?{dc:typeof s.led==="function"?s.led(i):1,ch:s.led===1?"#ff2a1a":""}:{};
+ const j=hinweis||(naechste?`Drücke jetzt <b>${kn(naechste)}</b>${k.length>1?` (${i+1} von ${k.length})`:""}`:k.length?"<b>Geschafft.</b> Weiter zum nächsten Schritt.":s.o?"Das sind die Anschlüsse.":tab===1?"Tippe auf eine Taste, um sie kennenzulernen.":n===0?"Lies zuerst die Daten.":"Schau auf die markierten Werte.");
+ $("#inhalt").innerHTML=`<div class="buehne"><div class="links"><div id="jetzt" aria-live="polite">${j}</div>${s.o?oben(s.o):geraet(s.s(i),naechste?[naechste]:k.length?[]:s.r||[],led)}</div>
+ <div class="rechts">${tab===3?`<div class="wahl">${["A","B"].map(b=>`<button class="btn ${bsp===b?"":"zweit"}" data-b="${b}">${BSP[b].name}<br><small>${b==="A"?"mit Sendefrequenz":"mit Sat-ZF"}</small></button>`).join("")}</div>`:tab===7?`<div class="wahl">${["A","B"].map(b=>`<button class="btn ${kb7===b?"":"zweit"}" data-c="${b}">${KAB[b].name}</button>`).join("")}</div>`:""}
+ <div class="nr">${tab} · Schritt ${n+1} von ${S.length}</div><h2>${s.h}</h2>${s.x}
+ <div class="steuer"><button class="btn zweit" id="zur" ${n?"":"disabled style='opacity:.4'"}>◀ Zurück</button><button class="btn" id="wei" ${n<S.length-1?"":"disabled style='opacity:.4'"}>Weiter ▶</button><button class="btn zweit" id="auto">${timer?"⏸ Anhalten":"▶ Vormachen"}</button></div></div></div>
+ <div class="punkte">${S.map((_,q)=>`<button class="${q===n?"akt":q<=fertig[tab]?"ges":""}" data-n="${q}" aria-label="Schritt ${q+1}">${q+1}</button>`).join("")}</div>`;
+ $("#zur").onclick=()=>{stop();geh(-1)};$("#wei").onclick=()=>{stop();geh(1)};$("#auto").onclick=auto;
+ document.querySelectorAll("[data-n]").forEach(e=>e.onclick=()=>{stop();n=+e.dataset.n;i=0;zeige()});
+ document.querySelectorAll("[data-b]").forEach(e=>e.onclick=()=>{stop();bsp=e.dataset.b;n=i=0;fertig[3]=0;zeige()});
+ document.querySelectorAll("[data-c]").forEach(e=>e.onclick=()=>{stop();kb7=e.dataset.c;n=i=0;fertig[7]=0;zeige()});
+ document.querySelectorAll(".key").forEach(e=>{e.onclick=()=>{stop();druck(e.dataset.k)};e.onkeydown=v=>{if(v.key==="Enter"||v.key===" "){v.preventDefault();stop();druck(e.dataset.k,1)}}});
+}
+function druck(k,fokus){const s=liste()[n],K=s.k||[];
+ if(K[i]===k){i++;zeige()}else zeige(`<b>${kn(k)}</b>: ${T[k].t}${K[i]?` Du brauchst jetzt <b>${kn(K[i])}</b>.`:""}`);
+ if(fokus){const e=document.querySelector(`.key[data-k="${K[i]||k}"]`);if(e)e.focus()}}
+function geh(d){const L=liste().length;n=Math.min(L-1,Math.max(0,n+d));i=0;zeige()}
+function stop(){clearInterval(timer);timer=null;const a=$("#auto");if(a)a.textContent="▶ Vormachen"}
+let pause=0;
+function auto(){if(timer){stop();return}pause=0;timer=setInterval(()=>{const S=liste(),K=S[n].k||[];if(i<K.length){i++;pause=0;zeige()}else if(++pause>=(K.length?3:5)){pause=0;if(n<S.length-1)geh(1);else{stop();return}}},1300);$("#auto").textContent="⏸ Anhalten"}
+document.addEventListener("keydown",e=>{if(![1,3,7].includes(tab)||e.target.closest("input,.key"))return;if(e.key==="ArrowRight"){stop();geh(1)}if(e.key==="ArrowLeft"){stop();geh(-1)}});
+const q=+location.hash.slice(1);if(TAB.some(t=>t[0]===q))tab=q;
+zeige();
+</script>
+</body>
+</html>
