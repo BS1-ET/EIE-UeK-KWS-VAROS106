@@ -75,6 +75,7 @@ footer{max-width:1180px;margin:0 auto 20px;color:var(--grau);font-size:.78rem;di
 .rm{margin-top:8px;padding:8px 11px;border-left:5px solid var(--gruen);background:#e8f5e9;font-size:.92rem}.rm.f{border-color:var(--rot);background:#ffebee}
 .trenn{border:0;border-top:1px solid #d5dce4;margin:22px 0 6px}
 #pe{font-family:Consolas,monospace;font-size:1.25rem;background:#1330c8;color:#fff;padding:10px 14px;border-radius:8px;display:inline-block}
+.auf li.ok{color:var(--gruen);font-weight:600}
 </style>
 </head>
 <body>
@@ -102,13 +103,13 @@ for(const k in ERKL)T[k].t=ERKL[k];
 const kn=k=>NAME[k]||k;
 /* ---------- Bildschirm ---------- */
 const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
-const st=(x,y,t,fs,o={})=>`<text x="${x}" y="${y}" font-family="Consolas,'Courier New',monospace" font-size="${fs}" fill="${o.c||"#fff"}" text-anchor="${o.a||"start"}" xml:space="preserve"${o.b?' font-weight="bold"':""}>${esc(t)}</text>`;
+const st=(x,y,t,fs,o={})=>`<text x="${x}" y="${y}" font-family="Consolas,'Courier New',monospace" font-size="${fs}" fill="${o.c||"#fff"}" text-anchor="${o.a||"start"}" textLength="${([...String(t)].length*fs*.6).toFixed(1)}" lengthAdjust="spacingAndGlyphs" xml:space="preserve"${o.b?' font-weight="bold"':""}>${esc(t)}</text>`;
 const NMF={g:"#4cff5a",y:"#ffe600",r:"#ff5a4d"};
 // Felder: Name -> [x,y,w,h] im Gerätebild, dienen als Klickfläche und Rahmen
 const FELD={lock:[28,37,38,17],std:[66,37,72,17],sr:[139,37,44,17],lnb:[184,37,66,17],mer:[251,37,92,17],akku:[350,37,42,17],freq:[28,57,200,32],pegel:[258,57,136,32],strom:[28,93,62,17],fec:[91,93,54,17],nm:[146,93,63,17],ber:[217,93,90,17],cber:[308,93,86,17],prog:[28,118,364,90],menue:[26,280,368,31],pe:[28,93,114,17],ber3:[306,93,88,17]};
 function schirm(s){
  let g=`<rect x="${SX}" y="${SY}" width="${SW}" height="${SH}" fill="${s.aus?"#10161d":"#000"}"/>`;
- if(s.aus)return g+(s.boot?st(210,180,"startet … ca. 5 s",15,{a:"middle",c:"#9fb3c8"}):"");
+ if(s.aus)return g+(s.txt?st(210,180,s.txt,15,{a:"middle",c:"#fff"}):s.boot?st(210,180,"startet … ca. 5 s",15,{a:"middle",c:"#9fb3c8"}):"");
  g+=`<rect x="${SX}" y="${SY}" width="${SW}" height="80" fill="#1330c8"/>`;
  if(s.spek)return spektrum(s);
  if(s.prog)g+=`<rect x="${SX}" y="114" width="${SW}" height="${SH-80}" fill="#1330c8"/><line x1="24" y1="114" x2="396" y2="114" stroke="#fff"/>`;
@@ -129,7 +130,7 @@ function schirm(s){
  if(s.ber3)g+=st(393,106,s.ber3,fs-0.8,{a:"end"});
  if(!s.lock&&!s.pe)g+=st(393,106,"15.01.27 08:30:00",fs-0.8,{a:"end"});
  if(s.cber)g+=st(393,106,"CBER="+s.cber,fs-0.8,{a:"end"});
- if(s.prog)s.prog.forEach((p,i)=>{g+=i===1?`<rect x="44" y="142" width="${p.length*9+8}" height="18" fill="#fff"/>`+st(48,156,p,15,{c:"#1330c8"}):st(48,136+i*20,p,15)});
+ if(s.prog)s.prog.forEach((p,i)=>{g+=i===(s.ps||1)?`<rect x="44" y="${122+i*20}" width="${p.length*9+8}" height="18" fill="#fff"/>`+st(48,136+i*20,p,15,{c:"#1330c8"}):st(48,136+i*20,p,15)});
  if(s.konst)g+=`<rect x="24" y="114" width="372" height="166" fill="#1330c8"/><image href="${konstBild(s.konst)}" x="128" y="115" width="164" height="164"/>`;
  if(s.pop&&s.popt){const n=s.pop.length,h=(n+1)*16+10,y=196-h/2;g+=`<rect x="150" y="${y}" width="120" height="${h}" fill="#1330c8" stroke="#fff" stroke-width="3"/>`+st(157,y+16,s.popt,13);
   s.pop.forEach((p,i)=>{const yy=y+21+i*16;if(i===s.sel)g+=`<rect x="154" y="${yy}" width="72" height="16" fill="#fff"/>`;g+=st(164,yy+12.5,p,13,{c:i===s.sel?"#1330c8":"#fff"})});g+=`<rect x="246" y="${y+h-19}" width="19" height="14" fill="#fff"/>`+st(255,y+h-8,"->",11,{a:"middle",c:"#1330c8"});}
@@ -141,15 +142,15 @@ function schirm(s){
  return g;
 }
 function spektrum(s){
- let r=11;const zf=()=>{r=(r*16807)%2147483647;return r/2147483647};
- let g=`<rect x="24" y="34" width="372" height="279" fill="#000"/><rect x="24" y="34" width="372" height="38" fill="#1330c8"/><rect x="24" y="293" width="372" height="20" fill="#1330c8"/>`;
- g+=st(30,57,s.spek==="sat"?"18V":"",13)+st(210,60,s.spek==="sat"?"1744 MHz":"338 MHz",20,{a:"middle"})+st(390,60,s.spek==="sat"?"58dBµV":"60dBµV",16,{a:"end"});
- const y=d=>285-(d-30)*5,sat=s.spek==="sat";let p="M56 293";
- for(let x=56;x<=392;x+=2){const q=(x-56)/336,k=sat?(q*30)%1:(q*46)%1;let d=(sat?60-q*5:62-q*3)-Math.pow(Math.abs(k-.5)*2,8)*(sat?14:18)+zf()*2;if(!sat&&(q>.3&&q<.36||q>.7&&q<.76))d=36+zf()*2;p+=`L${x} ${y(d).toFixed(1)}`}
- g+=`<path d="${p}L392 293Z" fill="#ffee00"/>`;
+ const sat=s.spek==="sat",o=Object.assign({l:sat?"18V":"",leer:0,c:sat?.6726:.3564,zoom:0},s.sp||{});
+ let r=11;const zf=()=>{r=(r*16807)%2147483647;return r/2147483647},a=o.zoom?fm.fm-50:sat?910:45,b=o.zoom?fm.fm+50:sat?2150:867,y=d=>285-(d-30)*5;
+ let g=`<rect x="24" y="34" width="372" height="279" fill="#000"/><rect x="24" y="34" width="372" height="38" fill="#1330c8"/><rect x="24" y="293" width="372" height="20" fill="#1330c8"/>`,p="M56 293",pg=31,cx=56+o.c*336;
+ for(let x=56;x<=392;x+=2){const q=(x-56)/336,k=o.zoom?(q*(sat?2.5:12)+(sat?.25:.5))%1:sat?(q*30)%1:(q*46)%1;let d=(sat?60-q*5:62-q*3)-Math.pow(Math.abs(k-.5)*2,8)*(sat?14:18)+zf()*2;
+  if(!sat&&!o.zoom&&(q>.3&&q<.34||q>.7&&q<.76))d=36+zf()*2;if(o.leer)d=31+zf()*3;if(Math.abs(x-cx)<=1.01)pg=d;p+=`L${x} ${y(d).toFixed(1)}`}
+ g+=st(30,57,o.l,12)+st(214,60,Math.round(a+o.c*(b-a))+" MHz",20,{a:"middle"})+st(390,60,Math.round(pg)+"dBµV",16,{a:"end"})+`<path d="${p}L392 293Z" fill="#ffee00"/>`;
  [40,50,60,70].forEach(d=>g+=`<line x1="56" y1="${y(d)}" x2="396" y2="${y(d)}" stroke="#fff" stroke-width=".7"/>`+st(28,y(d)+4,d,11));
- const cx=sat?278:176;g+=`<line x1="${cx}" y1="82" x2="${cx}" y2="293" stroke="#fff" stroke-width="1.5"/><path d="M${cx-6} 76h12l-6 9z" fill="#fff"/>`;
- return g+st(30,307,sat?"910 MHz":"45 MHz",11)+st(210,307,"FULLSPAN  10dB/DIV",11,{a:"middle"})+st(390,307,sat?"2150 MHz":"867 MHz",11,{a:"end"});}
+ g+=`<line x1="${cx}" y1="82" x2="${cx}" y2="293" stroke="#fff" stroke-width="1.5"/><path d="M${cx-6} 76h12l-6 9z" fill="#fff"/>`;
+ return g+st(30,307,a+" MHz",11)+st(210,307,(o.zoom?"100MHz":"FULLSPAN")+"  10dB/DIV",11,{a:"middle"})+st(390,307,b+" MHz",11,{a:"end"});}
 /* ---------- Gerät ---------- */
 function taste(k){const t=T[k],cx=t.x+t.w/2,cy=t.y+t.h/2;
  return `<g class="key" data-k="${k}" role="button" tabindex="0" aria-label="Taste ${kn(k)}">`+(t.rund?`<circle cx="${cx}" cy="${cy}" r="21" fill="${t.c}" stroke="#1c2b33" stroke-width="1.5"/><circle cx="${cx}" cy="${cy}" r="10" fill="none" stroke="#fff" stroke-width="2.5"/><line x1="${cx}" y1="${cy-5}" x2="${cx}" y2="${cy+5}" stroke="#fff" stroke-width="2.5"/>`:
@@ -231,7 +232,7 @@ function schritte3(){
 }
 const G0={std:"DVBS2",sr:"22000",f:"950MHz",cur:2,m:M0,inv:[3]};
 const S1=[
- {h:"Das Gerät im Überblick",x:"<ol><li><b>Bildschirm</b>: oben die Messwerte, unten die Menüleiste</li><li><b>F1 bis F5</b>: wählen die Felder der Menüleiste</li><li><b>Pfeiltasten</b>: Menüpunkt oder Ziffer ändern</li><li><b>Ein/Aus</b></li><li><b>Tastenfeld</b>: Ziffern und feste Funktionen</li></ol><div class='merke'>Tippe auf eine beliebige Taste in der Zeichnung. Oben steht dann, was sie macht.</div>",r:["schirm","ftasten","pfeile","PWR","block"],s:()=>G0},
+ {h:"Das Gerät im Überblick",x:"<ol><li><b>Bildschirm</b>: oben die Messwerte, unten die Menüleiste</li><li><b>F1 bis F5</b>: wählen die Felder der Menüleiste</li><li><b>Pfeiltasten</b>: Menüpunkt oder Ziffer ändern</li><li><b>Ein/Aus</b></li><li><b>Tastenfeld</b>: Ziffern und feste Funktionen</li></ol><div class='merke'>Tippe auf eine beliebige Taste in der Zeichnung. Oben steht dann, was sie macht. Frei bedienen kannst du das Gerät in Abschnitt 9.</div>",r:["schirm","ftasten","pfeile","PWR","block"],s:()=>G0},
  {h:"Anschlüsse",o:["rf","usb","dvi","ci","opt","wlan","v12"],x:"<ol><li><b>RF - IN</b>: Messeingang (75 Ω). Erst den <b>Adapter auf F</b> aufstecken, dann das Messkabel anschrauben.</li><li><b>USB</b>: Messdaten und Screenshots speichern</li><li><b>DVI-D</b>: externer Bildschirm</li><li><b>Common Interface</b>: Schacht für ein CI-Modul</li><li><b>SC/APC IN</b>: optischer Eingang für Glasfaser. Klappe geschlossen lassen, nie hineinsehen.</li><li><b>WLAN</b>: Anschluss für die WLAN-Antenne</li><li><b>12 V</b>: Netzteil, 11 bis 15 V Gleichspannung (Unterseite)</li></ol><div class='warn'>Höchstens 70 V Fremdspannung (effektiv) an RF IN. Mehr zerstört den Eingang.</div>"},
  {h:"Einschalten",r:["PWR"],k:["PWR"],x:"<ol><li><kbd>Ein/Aus</kbd> nur kurz drücken.</li><li>Etwa 5 Sekunden warten. Tasten, DC OUT und CHARGE leuchten kurz auf.</li><li>Erst danach erscheint ein Bild.</li></ol><div class='merke'>Nach etwa 5 Minuten misst das Gerät mit voller Genauigkeit. Schalte es also rechtzeitig ein.</div><p><b>Ausschalten:</b> <kbd>Ein/Aus</kbd> wieder kurz drücken. Es erscheint „Gerät schaltet sich ab“, etwa eine Sekunde später ist es aus.</p>",s:i=>i?G0:{aus:1,boot:0}},
  {h:"Menüleiste und F1 bis F5",r:["menue","ftasten"],x:"<ol><li>Unten im Bildschirm stehen bis zu fünf Menüpunkte.</li><li>Die Taste <b>direkt darunter</b> wählt den Punkt.</li></ol><ul><li><b>Helles Feld</b> = Funktion ist an, hier AFC.</li><li><b>&gt;&gt;&gt;</b> und <b>&lt;&lt;&lt;</b> blättern zur nächsten Seite.</li><li><b>ZURÜCK</b> führt eine Ebene zurück.</li></ul><div class='merke'>Die Menüleiste wechselt: Vor der Messung stehen dort andere Punkte als bei LOCK.</div>",s:()=>G0},
@@ -402,35 +403,147 @@ function schritte8(){
  {h:"Nur UB2 freigeben und schreiben",x:`<p><b>Beispiel:</b> Diese Dose soll nur noch UB2 durchlassen.</p><ol><li>Mit <kbd>←</kbd> <kbd>→</kbd> das Userband wählen.</li><li>Mit <kbd>↑</kbd> oder <kbd>↓</kbd> zwischen Häkchen und X wechseln.</li><li>UB1, UB3 und UB4 sperren, UB2 bleibt frei.</li><li>Zeile noch einmal lesen, dann <kbd>ENTER</kbd>. Erst jetzt wird die Dose programmiert.</li></ol><div class="merke">Manche Receiver zählen ab 0. Dann ist UB1 die Adresse <b>SCR 0</b> und UB2 die Adresse <b>SCR 1</b>.</div>`,k:["DOWN","RIGHT","RIGHT","DOWN","RIGHT","DOWN","ENTER"],s:i=>i<7?A({neu:w[i],cur:c[i]}):A({alt:[neu,alt[0],alt[1]],akt:neu,sel:1})},
  {h:"Kontrollieren",x:`<ol><li>Mit <kbd>↑</kbd> auf <b>Konfig. auslesen</b>, dann <kbd>ENTER</kbd>.</li><li>In <b>akt.</b> und in <b>n-1</b> muss die neue Einstellung stehen: nur UB2 frei.</li></ol><div class="warn"><b>Kurz „DiSEqC Antwort falsch“?</b> Dann wurde nichts gespeichert, und die Zeilen n-1 bis n-3 bleiben gleich. Prüfe: Stecker fest? Dose direkt am Gerät? Ist die Dose überhaupt programmierbar?</div>`,k:["UP","ENTER"],s:i=>A({alt:[neu,alt[0],alt[1]],akt:neu,sel:i?0:1})},
  {h:"Mit dem Receiver testen",x:`<ol><li>Mit <kbd>HOME</kbd> zurück in den Grundzustand.</li><li>Dose wieder einbauen und einen Receiver anschließen.</li><li>Receiver auf <b>UB2</b> stellen: Das Bild muss kommen.</li><li>Receiver auf ein <b>gesperrtes</b> Userband stellen: kein Empfang. Genau das soll die Dose tun.</li></ol><table><tr><th>Ins Protokoll</th><th>Beispiel</th></tr><tr><td>Raum und Dose</td><td>Zimmer 3</td></tr><tr><td>Einstellung vorher</td><td>UB1 bis UB4 frei</td></tr><tr><td>Einstellung neu</td><td>nur UB2 frei</td></tr></table><div class="merke"><b>Im Labor:</b> Schreibe am Ende die alte Einstellung zurück, damit die nächste Gruppe richtig starten kann.</div>`,k:["HOME"],s:i=>i?G0:A({alt:[neu,alt[0],alt[1]],akt:neu,sel:0})}];}
+/* ---------- Abschnitt 9: Freier Modus ---------- */
+const FT=[
+ {n:"Das Erste HD",f:11494,e:1,std:"DVBS2",mod:"8PSK",sr:"22000",peg:"62.4",mer:15.2,gr:7,fec:"2/3",ber:"LBER<1.00e-8",cber:"6.20e-4",k:"p",p:["1 Das Erste HD","2 arte HD","3 SWR BW HD","4 SWR RP HD"]},
+ {n:"3sat HD",f:11347,e:0,std:"DVBS2",mod:"8PSK",sr:"22000",peg:"61.1",mer:14.6,gr:7,fec:"2/3",ber:"LBER<1.00e-8",cber:"1.10e-3",k:"p",p:["1 3sat HD"]},
+ {n:"RTL (SD)",f:12188,e:3,std:"DVBS",mod:"",sr:"27500",peg:"60.8",mer:13.6,gr:7,fec:"3/4",ber:"VBER<1.00e-8",cber:"8.50e-7",k:"q",p:["1 RTL (SD)"]}];
+const FK={"S 25":{mod:"256QAM",peg:"63.4",mer:35.4,gr:29,k:"256"},"S 30":{mod:"64QAM",peg:"57.8",mer:34.2,gr:23,k:"64"}};
+const EB=["vertikal/Low","horizontal/Low","vertikal/High","horizontal/High"],loVon=e=>e===2||e===3?10600:9750;
+const DOSE={nix:"nichts",sat:"Sat-Dose",kabel:"Kabeldose"};
+const AUF=["Gerät einschalten","Das Erste HD messen, mit der <b>Sendefrequenz</b> (HF)","RTL (SD) messen, mit der <b>Sat-ZF</b> (selbst ausrechnen)","Spektrum der Sat-Dose anzeigen","Kanal <b>S 25</b> an der Kabeldose messen","Speisung ausschalten, dann das Gerät ausschalten"];
+let fm,fd="nix",fa=[],fh="",fT=null;
+const neuFM=()=>({z:"aus",ber:"sat",sc:"grund",lnb:4,hf:0,afc:1,std:"DVBS2",sr:"22000",zf:"950",hz:"10700",c:-1,frisch:1,t:null,f2:1,ps:0,sel:0,ch:"C",nr:"21",ad:"D",qam:"64QAM",ksr:"6900",s2:0,cx:.5,zoom:0});
+fm=neuFM();
+const fEin=()=>fm.ber==="tv"?fm.nr:fm.hf?fm.hz:fm.zf;
+const fSetz=v=>{if(fm.ber==="tv")fm.nr=v;else if(fm.hf)fm.hz=v;else fm.zf=v};
+const fSig=()=>fm.ber==="sat"?fd==="sat"&&fm.lnb<4:fd==="kabel";
+function fOk(j){if(!fa.includes(j)){fa.push(j);fh+=` <b>✓ Auftrag ${j+1} erledigt.</b>`}}
+function fBild(){
+ const m=fm;if(m.z!=="an")return m.z==="boot"?{aus:1,boot:1}:m.z==="ab"?{aus:1,txt:"Gerät schaltet sich ab"}:{aus:1};
+ const tv=m.ber==="tv",mess=m.sc==="mess"||m.sc==="nach",lb=m.lnb<4?LNBL[m.lnb]:"";
+ if(m.sc==="spek")return{spek:m.ber,sp:{l:tv?"":lb,leer:!fSig(),c:m.cx,zoom:m.zoom}};
+ let s=tv?{tv:1,ad:m.ad,std:m.ad==="D"?"DVBC":"B/G",mod:m.ad==="D"?m.qam:"",sr:m.ad==="D"?"  "+m.ksr:"",f:m.ch+" "+m.nr.padStart(2)}:{std:m.std,sr:m.sr,lnb:lb,strom:m.lnb<4?(fd==="sat"?"96":"0"):"",f:m.hf?(+m.hz/1000).toFixed(3)+"GHz":m.zf+"MHz"};
+ const c0=tv?2:0,len=s.f.length-(tv?0:3);let pos=len+m.c;if(m.hf&&!tv&&s.f[pos]===".")pos--;
+ if(!mess)s.cur=Math.max(c0,pos);
+ s.m=tv?(m.s2?TV2:m.ad==="D"?TV0:["KANAL","FREQUENZ","ANA/DIG","TONTRÄGER",">>>"]):M0;
+ s.inv=tv?(m.s2?[]:[0]):[...(m.hf?[0]:[]),...(m.afc?[3]:[])];
+ if(mess){const t=m.t;s.m=tv?TVM:MM;s.inv=tv?[0]:m.hf?[0]:[];if(m.f2)s.inv.push(4);s.lock=t?"LOCK":"UNLK";s.pegel=t?t.peg:"31.2";
+  if(t){const nm=t.mer-t.gr;Object.assign(s,{mod:t.mod,mer:t.mer.toFixed(1),nm:nm>10?">10.0":nm.toFixed(1).padStart(4),nmf:nmFarbe(nm),prog:["Video:",...(t.p||["1 Programm 1","2 Programm 2","3 Programm 3"])],ps:m.ps+1});
+   if(tv){s.pe="  0/00:00:12";s.ber3="BER<1.00e-8"}else Object.assign(s,{std:t.std,sr:t.sr,fec:t.fec,ber:t.ber,cber:t.cber})}
+  if(m.sc==="nach")Object.assign(s,NACH);}
+ if(m.sc==="range")Object.assign(s,{m:RNG,inv:[tv?1:0]});
+ if(m.sc==="mod")Object.assign(s,{m:["DVB-S","DVB-S2","","","ZURÜCK"],inv:[m.std==="DVBS"?0:1]});
+ if(m.sc==="mod2")Object.assign(s,{m:["DVB-C","DOCSIS","DVB-T","DVB-T2","ZURÜCK"],inv:[0]});
+ if(m.sc==="qam")Object.assign(s,{m:QAM,inv:[QAM.indexOf(m.qam)]});
+ if(m.sc==="sr")Object.assign(s,{pop:FSR,sel:m.sel,popt:"Symbolrate"});
+ if(m.sc==="setz")Object.assign(s,{pop:["setzen","einstellen"],sel:m.sel});
+ if(m.sc==="sr2")Object.assign(s,{pop:["1 6900","2 6875","3 6111"],sel:m.sel});
+ if(m.sc==="lnb")Object.assign(s,{pop:["SAT-ZF-Ebene","DiSEqC"],sel:m.sel,rot:1});
+ if(m.sc==="ebene")Object.assign(s,{pop:LNBL,sel:m.sel,rot:1});
+ return s;}
+const QAM=["16QAM","32QAM","64QAM","128QAM","256QAM"],FSR=["1 27500","2 22000","3 30000","4  4000","5  2400","6  6666","7 29500","8 29700"];
+function fMess(){const m=fm;m.sc="mess";m.t=null;m.ps=0;m.f2=1;m.c=-1;m.frisch=1;
+ if(m.ber==="tv"){const k=m.ch+" "+m.nr.padStart(2);
+  if(m.ad==="A"){fh="Analoges Fernsehen gibt es hier nicht. Drücke <b>HOME</b> und stelle mit <b>F3</b> auf <b>D</b>.";return}
+  if(fd==="kabel"&&FK[k]){m.t=FK[k];m.qam=m.t.mod;m.ksr="6900";fh="<b>LOCK.</b> Das Gerät empfängt den Kanal.";if(k==="S 25")fOk(4)}
+  else fh=fd==="kabel"?"<b>UNLK.</b> Auf diesem Kanal sendet hier nichts. Die belegten Kanäle stehen in der Tabelle.":"<b>UNLK.</b> Kein Kabelsignal. Was ist angeschlossen?";return}
+ let zf;
+ if(m.hf){let f=Math.min(12750,Math.max(10660,+m.hz));m.hz=""+f;if(m.lnb<4)m.lnb=m.lnb%2+(f>=11700?2:0);zf=f-(f>=11700?10600:9750)}
+ else{zf=Math.min(2150,Math.max(910,+m.zf||0));m.zf=""+zf}
+ const pass=FT.filter(t=>Math.abs(t.f-loVon(t.e)-zf)<=3),t=pass.find(t=>t.e===m.lnb);
+ if(fd==="sat"&&t){m.t=t;m.std=t.std;m.sr=t.sr;fh=`<b>LOCK.</b> Das ist der Transponder von ${t.n}.`;if(t===FT[0]&&m.hf)fOk(1);if(t===FT[2]&&!m.hf)fOk(2);return}
+ fh="<b>UNLK.</b> "+(fd!=="sat"?"Kein Sat-Signal. Was ist angeschlossen?":m.lnb===4?"DC OUT leuchtet nicht: Die Speisung fehlt. Taste <b>LNB</b>.":pass.length?`Die Frequenz passt, aber die Ebene nicht. Eingestellt ist ${EB[m.lnb]}.`:"Auf dieser Frequenz ist hier nichts. Vergleiche mit der Tabelle und rechne nach.");}
+function fDruck(k){const m=fm,F=/^F[1-5]$/.test(k)?+k[1]:0,Zf=/^\d$/.test(k),nein=w=>fh=`<b>${kn(k)}</b>: ${w||T[k].t} <i>In dieser Übung nicht eingebaut.</i>`,tv=m.ber==="tv";
+ fh="";
+ if(k==="PWR"){clearTimeout(fT);
+  if(m.z==="an"||m.z==="boot"){const aus=m.lnb===4,war=fa.some(x=>x>0&&x<5);m.z="ab";fT=setTimeout(()=>{fm=neuFM();fh="Das Gerät ist aus.";if(aus&&war)fOk(5);else if(!aus)fh+=" Besser: vorher die Speisung auf <b>0V</b> stellen.";if(tab===9)zeig9()},1000)}
+  else{fm=neuFM();fm.z="boot";fT=setTimeout(()=>{fm.z="an";fh="Bereit. Das Gerät steht im Messbereich SAT.";fOk(0);if(tab===9)zeig9()},1500)}return}
+ if(m.z!=="an"){fh=m.z==="aus"?"Das Gerät ist aus. Drücke <b>Ein/Aus</b>.":"Einen Moment …";return}
+ const auf=k==="UP"?-1:k==="DOWN"?1:0,liste=n=>{m.sel=Math.min(n-1,Math.max(0,m.sel+auf))};
+ if(k==="HOME"){if(m.sc==="grund")fh="Du bist schon im Grundzustand.";m.sc="grund";m.t=null;m.s2=0;return}
+ if(k==="RANGE"){m.sc=m.sc==="range"?"grund":"range";m.t=null;return}
+ if(m.sc==="range"){if(F===1||F===2){m.ber=F===1?"sat":"tv";m.sc="grund";m.c=-1;m.frisch=1;m.s2=0;if(F===2&&m.lnb<4)fh="Achtung: Die LNB-Speisung war noch an. Schalte sie vor der Kabeldose auf <b>0V</b>."}else if(F)nein("Weitere Messbereiche.");else fh="Wähle mit F1 bis F5 den Messbereich.";return}
+ if(k==="ANALYZ"){if(m.sc==="spek"){fh="Mit <b>HOME</b> verlässt du das Spektrum.";return}m.zoom=m.sc==="mess"&&m.t?1:0;m.fm=m.zoom?(tv?306+(+m.nr-21)*8:m.t.f-loVon(m.t.e)):0;m.cx=.5;m.sc="spek";fh=fSig()?"Pfeil links und rechts bewegen den Cursor.":"Nur Rauschen: "+(tv?"Hier kommt kein Kabelsignal an.":fd==="sat"?"Die Speisung ist aus.":"Hier kommt kein Sat-Signal an.");if(!tv&&fSig())fOk(3);return}
+ if(m.sc==="spek"){if(k==="LEFT"||k==="RIGHT")m.cx=Math.min(1,Math.max(0,m.cx+(k==="LEFT"?-.04:.04)));else fh="Im Spektrum: Pfeil links und rechts für den Cursor, <b>HOME</b> zum Beenden.";return}
+ if(k==="LNB"){if(tv){nein("Im TV-Bereich heißt das Fernspeisung für aktive Antennen.");return}m.sc="lnb";m.sel=0;m.t=null;return}
+ if(["MODE","PRINT","SAVE","RECALL","AV-SET"].includes(k)){nein();return}
+ if(m.sc==="lnb"){if(auf)liste(2);else if(k==="ENTER"){if(m.sel){nein("DiSEqC steuert mehrere Satelliten und programmierbare Dosen, siehe Abschnitt 8.");return}m.sc="ebene";m.sel=m.lnb}else fh="Mit den Pfeiltasten wählen, dann <b>ENTER</b>.";return}
+ if(m.sc==="ebene"){if(auf)liste(5);else if(k==="ENTER"){m.lnb=m.sel;m.sc="grund";fh=m.lnb===4?"Speisung aus. DC OUT ist dunkel.":`${LNBL[m.lnb]} liegt an RF IN. Das ist die Ebene ${EB[m.lnb]}.`;if(fd==="kabel"&&m.lnb<4)fh+=" <b>Vorsicht:</b> An einer Kabeldose hat Speisung nichts zu suchen!"}else fh="Mit den Pfeiltasten wählen, dann <b>ENTER</b>.";return}
+ if(m.sc==="mod"){if(F===1)m.std="DVBS";else if(F===2)m.std="DVBS2";else if(F===5)m.sc="grund";else fh="Wähle F1, F2 oder F5.";return}
+ if(m.sc==="mod2"){if(F===1)m.sc="qam";else if(F===5)m.sc="grund";else if(F)nein("Andere Standards im TV-Bereich.");return}
+ if(m.sc==="qam"){if(F){m.qam=QAM[F-1];m.sc="grund"}return}
+ if(m.sc==="sr"){if(auf)liste(8);else if(k==="ENTER"){m.neu=FSR[m.sel].slice(2).trim();m.sc="setz";m.sel=0}else fh="Mit den Pfeiltasten wählen, dann <b>ENTER</b>.";return}
+ if(m.sc==="setz"){if(auf)liste(2);else if(k==="ENTER"){if(m.sel){nein("Eigenen Wert in kBd eingeben.");return}m.sr=m.neu;m.sc="grund"}return}
+ if(m.sc==="sr2"){if(auf)liste(3);else if(k==="ENTER"){m.ksr=["6900","6875","6111"][m.sel];m.sc="grund"}return}
+ if(m.sc==="nach"){if(F===4||F===5)m.sc="mess";else fh="Mit <b>HOME</b> zurück in den Grundzustand.";return}
+ if(Zf){if(m.sc==="mess"){m.sc="grund";m.t=null}const n=tv?2:m.hf?5:4;fSetz(((m.frisch?"":fEin())+k).slice(-n));if(m.hf&&!tv)m.hz=""+(+m.hz);m.frisch=0;m.c=-1;return}
+ if(m.sc==="mess"){
+  if(F===4){m.sc="nach";return}
+  if(F===5){m.f2=m.f2?0:1;fh=m.f2?"Die Pfeiltasten bedienen die Programmliste.":"Die Pfeiltasten würden jetzt den Suchlauf starten.";return}
+  if(auf){if(!m.t)fh="Keine Programmliste, weil kein LOCK.";else if(!m.f2)nein("Suchlauf.");else m.ps=Math.min((m.t.p||[1,2,3]).length-1,Math.max(0,m.ps+auf));return}
+  if(k==="ENTER"){nein("Spielt das gewählte Programm ab.");return}
+  fh="Beende die Messung mit <b>HOME</b> oder tippe gleich eine neue "+(tv?"Kanalnummer.":"Frequenz.");return}
+ // Grundzustand
+ if(k==="ENTER"){fMess();return}
+ if(k==="LEFT"||k==="RIGHT"){m.c=Math.min(-1,Math.max(-fEin().length,m.c+(k==="LEFT"?-1:1)));m.frisch=1;return}
+ if(auf){const v=fEin().padStart(tv?2:4,"0").split(""),p=v.length+m.c;v[p]=(+v[p]-auf+10)%10;fSetz(v.join("").replace(/^0+(?=\d)/,""));m.frisch=1;return}
+ if(tv){
+  if(F===5&&!m.s2){m.s2=1;return}
+  if(m.s2){if(F===1)m.s2=0;else if(F===2){m.sc="sr2";m.sel=Math.max(0,["6900","6875","6111"].indexOf(m.ksr))}return}
+  if(F===1){m.ch=m.ch==="C"?"S":"C";fh=m.ch==="S"?"S = Sonderkanal":"C = normaler Kanal"}else if(F===2)nein("Frequenz statt Kanal eingeben.");else if(F===3)m.ad=m.ad==="A"?"D":"A";else if(F===4){if(m.ad==="D")m.sc="mod2";else nein("Tonträger bei analogem Fernsehen.")}return}
+ if(F===1){const lo=loVon(m.lnb);if(m.hf)m.zf=""+Math.min(2150,Math.max(910,+m.hz-(+m.hz>=11700?10600:9750)));else m.hz=""+(+m.zf+lo);m.hf=m.hf?0:1;m.c=-1;m.frisch=1;fh=m.hf?"HF an: Gib die Sendefrequenz in GHz ein, z. B. 1 1 4 9 4.":"HF aus: Gib die Sat-ZF in MHz ein."}
+ else if(F===2)m.sc="mod";else if(F===3){m.sc="sr";m.sel=Math.max(0,FSR.findIndex(x=>x.slice(2).trim()===m.sr))}else if(F===4){m.afc=m.afc?0:1;fh=m.afc?"AFC an: Das Gerät stellt die Frequenz automatisch nach.":"AFC aus. Zum Messen sollte sie an sein."}else if(F===5)nein("Hilft beim Suchen eines Satelliten.");}
+function zeig9(fokus){
+ clearInterval(peT);const m=fm,l=m.z==="an"&&(m.sc==="mess"||m.sc==="nach")&&m.t;
+ $("#inhalt").innerHTML=`<div class="buehne"><div class="links"><div id="jetzt" aria-live="polite">${fh||(m.z==="aus"?"Drücke <b>Ein/Aus</b>.":m.z!=="an"?"Einen Moment …":"Du bist dran. Drücke eine Taste.")}</div>${geraet(fBild(),[],{dc:m.z==="boot"||m.z==="an"&&m.lnb<4})}</div>
+ <div class="rechts"><div class="nr">9 · Freier Modus</div><h2>Probier das Gerät selbst aus</h2><p>Hier gibt es keinen festen Weg. Du kannst nichts kaputt machen.</p>
+ <p style="margin:6px 0 4px"><b>Was ist an RF - IN angeschlossen?</b></p><div class="wahl">${Object.keys(DOSE).map(d=>`<button class="btn ${fd===d?"":"zweit"}" data-d="${d}">${DOSE[d]}</button>`).join("")}</div>
+ <h3>Aufträge</h3><ol class="auf">${AUF.map((a,j)=>`<li${fa.includes(j)?' class="ok"':""}>${a}${fa.includes(j)?" ✓":""}</li>`).join("")}</ol>
+ <h3>Diese Signale gibt es hier</h3><table><tr><th>Sat-Dose</th><th>Sendefrequenz</th><th>Pol.</th></tr>${FT.map(t=>`<tr><td>${t.n}</td><td>${de(t.f/1000,3)} GHz</td><td>${t.e%2?"horizontal":"vertikal"}</td></tr>`).join("")}</table><table><tr><th>Kabeldose</th><th>Modulation</th></tr>${Object.keys(FK).map(k=>`<tr><td>Kanal ${k}</td><td>${FK[k].mod}, 6900 kBd</td></tr>`).join("")}</table>
+ <div class="merke">Low-Band bis 11,7 GHz: LO = 9750 MHz. High-Band darüber: LO = 10600 MHz.<br>Sat-ZF = Sendefrequenz − LO</div>
+ ${l?`<h3>Konstellation zu diesem Signal</h3>${kbild(l.k,l.mer,l.gr)}`:""}
+ <div class="steuer"><button class="btn zweit" id="n9">Alles zurücksetzen</button></div></div></div>`;
+ document.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{fd=b.dataset.d;fh=fd==="nix"?"Das Kabel ist abgezogen.":`Angeschlossen: ${DOSE[fd]}.`;if(fd==="kabel"&&fm.z==="an"&&fm.lnb<4)fh+=" <b>Vorsicht:</b> DC OUT leuchtet noch. Schalte die Speisung aus!";if(fm.z==="an"&&(fm.sc==="mess"||fm.sc==="nach")){fm.sc="grund";fm.t=null}if(fm.sc==="spek")fm.sc="grund";zeig9()});
+ $("#n9").onclick=()=>{clearTimeout(fT);fm=neuFM();fd="nix";fa=[];fh="";zeig9()};
+ document.querySelectorAll(".key").forEach(e=>{const los=g=>{const k=e.dataset.k;fDruck(k);zeig9(g?k:0)};e.onclick=()=>los(0);e.onkeydown=v=>{if(v.key==="Enter"||v.key===" "){v.preventDefault();los(1)}}});
+ if(fokus){const e=document.querySelector(`.key[data-k="${fokus}"]`);if(e)e.focus()}
+}
 /* ---------- Steuerung ---------- */
-const TAB=[[1,"Gerät kennenlernen"],[2,"Messmodus wählen"],[3,"DVB-S/S2 messen"],[4,"Anzeige lesen"],[5,"Konstellation"],[6,"Bewerten"],[7,"DVB-C"],[8,"Dose programmieren"]];
+const TAB=[[1,"Gerät kennenlernen"],[2,"Messmodus wählen"],[3,"DVB-S/S2 messen"],[4,"Anzeige lesen"],[5,"Konstellation"],[6,"Bewerten"],[7,"DVB-C"],[8,"Dose programmieren"],[9,"Freier Modus"]];
+const W_ZEIT=1800; // Pause vor dem automatischen Weiterspringen in ms
 let tab=1,n=0,i=0,timer=null,fertig={1:0,3:0,7:0,8:0};
-TAB.forEach(([k,t])=>{const b=document.createElement("button");b.id="t"+k;b.textContent=k+" "+t; b.onclick=()=>{stop();tab=k;n=i=0;zeige()};$("#tabs").appendChild(b)});
+TAB.forEach(([k,t])=>{const b=document.createElement("button");b.id="t"+k;b.textContent=k+" "+t; b.onclick=()=>{stop();gz=null;clearTimeout(gT);tab=k;n=i=0;zeige()};$("#tabs").appendChild(b)});
 const liste=()=>tab===3?schritte3():tab===7?schritte7():tab===8?schritte8():S1;
 function zeige(hinweis){
  TAB.forEach(([k])=>$("#t"+k).classList.toggle("akt",k===tab));
- clearInterval(peT);if(tab===4)return zeig4();if(tab===5)return zeig5();if(tab===2)return zeig2();if(tab===6)return zeig6();
+ clearInterval(peT);if(tab===4)return zeig4();if(tab===5)return zeig5();if(tab===2)return zeig2();if(tab===6)return zeig6();if(tab===9)return zeig9();
  const S=liste(),s=S[n],k=s.k||[],naechste=k[i];
  fertig[tab]=Math.max(fertig[tab],n);
  const led=s.led?{dc:typeof s.led==="function"?s.led(i):1,ch:s.led===1?"#ff2a1a":""}:{};
- const j=hinweis||(naechste?`Drücke jetzt <b>${kn(naechste)}</b>${k.length>1?` (${i+1} von ${k.length})`:""}`:k.length?"<b>Geschafft.</b> Weiter zum nächsten Schritt.":s.o?"Das sind die Anschlüsse.":tab===1?"Tippe auf eine Taste, um sie kennenzulernen.":n===0?(tab===8?"Lies zuerst, was du brauchst.":"Lies zuerst die Daten."):"Schau auf die markierten Werte.");
- $("#inhalt").innerHTML=`<div class="buehne"><div class="links"><div id="jetzt" aria-live="polite">${j}</div>${s.o?oben(s.o):geraet(s.s(i),naechste?[naechste]:k.length?[]:s.r||[],led)}</div>
+ const j=hinweis||(naechste?`Drücke jetzt <b>${kn(naechste)}</b>${k.length>1?` (${i+1} von ${k.length})`:""}`:k.length?(n<S.length-1?"<b>Geschafft.</b> Gleich kommt der nächste Schritt.":"<b>Geschafft.</b> Das war der letzte Schritt."):s.o?"Das sind die Anschlüsse.":tab===1?"Tippe auf eine Taste. Hier siehst du dann, was sie macht.":n===0?(tab===8?"Lies zuerst, was du brauchst.":"Lies zuerst die Daten."):"Schau auf die markierten Werte.");
+ $("#inhalt").innerHTML=`<div class="buehne"><div class="links"><div id="jetzt" aria-live="polite">${j}</div>${s.o?oben(s.o):geraet(gz?GZ[gz]:s.s(i),gz?(gz==="aus"?["PWR"]:[]):naechste?[naechste]:k.length?[]:s.r||[],gz?{dc:gz==="boot"}:led)}</div>
  <div class="rechts">${tab===3?`<div class="wahl">${["A","B"].map(b=>`<button class="btn ${bsp===b?"":"zweit"}" data-b="${b}">${BSP[b].name}<br><small>${b==="A"?"mit Sendefrequenz":"mit Sat-ZF"}</small></button>`).join("")}</div>`:tab===7?`<div class="wahl">${["A","B"].map(b=>`<button class="btn ${kb7===b?"":"zweit"}" data-c="${b}">${KAB[b].name}</button>`).join("")}</div>`:""}
  <div class="nr">${tab} · Schritt ${n+1} von ${S.length}</div><h2>${s.h}</h2>${s.x}
  <div class="steuer"><button class="btn zweit" id="zur" ${n?"":"disabled style='opacity:.4'"}>◀ Zurück</button><button class="btn" id="wei" ${n<S.length-1?"":"disabled style='opacity:.4'"}>Weiter ▶</button><button class="btn zweit" id="auto">${timer?"⏸ Anhalten":"▶ Vormachen"}</button></div></div></div>
  <div class="punkte">${S.map((_,q)=>`<button class="${q===n?"akt":q<=fertig[tab]?"ges":""}" data-n="${q}" aria-label="Schritt ${q+1}">${q+1}</button>`).join("")}</div>`;
  $("#zur").onclick=()=>{stop();geh(-1)};$("#wei").onclick=()=>{stop();geh(1)};$("#auto").onclick=auto;
- document.querySelectorAll("[data-n]").forEach(e=>e.onclick=()=>{stop();n=+e.dataset.n;i=0;zeige()});
- document.querySelectorAll("[data-b]").forEach(e=>e.onclick=()=>{stop();bsp=e.dataset.b;n=i=0;fertig[3]=0;zeige()});
- document.querySelectorAll("[data-c]").forEach(e=>e.onclick=()=>{stop();kb7=e.dataset.c;n=i=0;fertig[7]=0;zeige()});
+ document.querySelectorAll("[data-n]").forEach(e=>e.onclick=()=>{stop();gz=null;clearTimeout(gT);n=+e.dataset.n;i=0;zeige()});
+ document.querySelectorAll("[data-b]").forEach(e=>e.onclick=()=>{stop();gz=null;bsp=e.dataset.b;n=i=0;fertig[3]=0;zeige()});
+ document.querySelectorAll("[data-c]").forEach(e=>e.onclick=()=>{stop();gz=null;kb7=e.dataset.c;n=i=0;fertig[7]=0;zeige()});
  document.querySelectorAll(".key").forEach(e=>{e.onclick=()=>{stop();druck(e.dataset.k)};e.onkeydown=v=>{if(v.key==="Enter"||v.key===" "){v.preventDefault();stop();druck(e.dataset.k,1)}}});
 }
+const GZ={ab:{aus:1,txt:"Gerät schaltet sich ab"},aus:{aus:1},boot:{aus:1,boot:1}};
 function druck(k,fokus){const s=liste()[n],K=s.k||[];
- if(K[i]===k){i++;zeige()}else zeige(`<b>${kn(k)}</b>: ${T[k].t}${K[i]?` Du brauchst jetzt <b>${kn(K[i])}</b>.`:""}`);
+ if(gz&&k!=="PWR")zeige(gz==="aus"?"Das Gerät ist aus. Drücke <b>Ein/Aus</b>.":"Einen Moment …");
+ else if(k==="PWR"&&K[i]!=="PWR"&&(gz||!s.o&&!s.s(i).aus)){clearTimeout(gT);
+  if(gz==="ab"||gz==="aus"){gz="boot";zeige("Das Gerät startet.");gT=setTimeout(()=>{gz=null;zeige()},1500)}
+  else{gz="ab";zeige("Das Gerät schaltet sich ab.");gT=setTimeout(()=>{gz="aus";zeige("Das Gerät ist aus. Mit <b>Ein/Aus</b> machst du hier weiter.")},1000)}}
+ else if(K[i]===k){i++;zeige();if(i===K.length&&n<liste().length-1)wT=setTimeout(()=>geh(1),W_ZEIT)}else zeige(`<b>${kn(k)}</b>: ${T[k].t}${K[i]?` Du brauchst jetzt <b>${kn(K[i])}</b>.`:""}`);
  if(fokus){const e=document.querySelector(`.key[data-k="${K[i]||k}"]`);if(e)e.focus()}}
-function geh(d){const L=liste().length;n=Math.min(L-1,Math.max(0,n+d));i=0;zeige()}
-function stop(){clearInterval(timer);timer=null;const a=$("#auto");if(a)a.textContent="▶ Vormachen"}
-let pause=0;
+function geh(d){gz=null;clearTimeout(gT);const L=liste().length;n=Math.min(L-1,Math.max(0,n+d));i=0;zeige()}
+function stop(){clearInterval(timer);timer=null;clearTimeout(wT);const a=$("#auto");if(a)a.textContent="▶ Vormachen"}
+let pause=0,wT=null,gz=null,gT=null;
 function auto(){if(timer){stop();return}pause=0;timer=setInterval(()=>{const S=liste(),K=S[n].k||[];if(i<K.length){i++;pause=0;zeige()}else if(++pause>=(K.length?3:5)){pause=0;if(n<S.length-1)geh(1);else{stop();return}}},1300);$("#auto").textContent="⏸ Anhalten"}
 document.addEventListener("keydown",e=>{if(![1,3,7,8].includes(tab)||e.target.closest("input,.key"))return;if(e.key==="ArrowRight"){stop();geh(1)}if(e.key==="ArrowLeft"){stop();geh(-1)}});
 const q=+location.hash.slice(1);if(TAB.some(t=>t[0]===q))tab=q;
